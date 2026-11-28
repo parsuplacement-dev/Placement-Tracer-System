@@ -175,7 +175,9 @@ export default function GraduateTracerForm({
   ]);
 
   useEffect(() => {
-    if (!onDraftSave || readOnly || isSubmitting) return;
+    // Submission will persist the latest answers. Cancel the draft debounce
+    // while confirming so it cannot start another save ahead of submission.
+    if (!onDraftSave || readOnly || isSubmitting || showSaveModal) return;
 
     const signature = JSON.stringify(watchedValues);
     if (signature === lastDraftSignatureRef.current) return;
@@ -208,6 +210,7 @@ export default function GraduateTracerForm({
     onDraftSave,
     readOnly,
     recoveryKey,
+    showSaveModal,
     watchedValues,
   ]);
 

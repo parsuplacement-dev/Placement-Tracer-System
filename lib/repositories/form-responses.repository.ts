@@ -377,13 +377,16 @@ export async function saveFormResponse({
   answers: Record<string, unknown>;
   expectedUpdatedAt?: string;
 }): Promise<{ response: FormResponse; shouldOrganize: boolean }> {
-  const { data, error } = await supabase.rpc("save_alumni_form_response", {
-    target_study_period_id: studyPeriodId,
-    target_user_id: userId,
-    next_status: status,
-    next_answers: answers,
-    expected_content_updated_at: expectedUpdatedAt ?? null,
-  });
+  const { data, error } = await supabase.rpc(
+    "save_alumni_response_with_audit",
+    {
+      target_study_period_id: studyPeriodId,
+      target_user_id: userId,
+      next_status: status,
+      next_answers: answers,
+      expected_content_updated_at: expectedUpdatedAt ?? null,
+    },
+  );
 
   if (error?.message.includes("STALE_FORM_RESPONSE")) {
     throw new StaleFormResponseError();

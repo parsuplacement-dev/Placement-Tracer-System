@@ -2,8 +2,6 @@ import { after, NextRequest, NextResponse } from "next/server";
 
 import { requireRole, requireUser } from "@/lib/auth";
 import { validateGraduateTracerSurvey } from "@/lib/forms/graduate-tracer-validation";
-import { organizeResponseDriveFolder } from "@/lib/google-drive/organize-response";
-import { deleteResponseDriveData } from "@/lib/google-drive/response-cleanup";
 import {
   claimFormResponseDeletion,
   deleteFormResponse,
@@ -85,23 +83,28 @@ export async function PUT(
   const startedAt = performance.now();
   const timings: Record<string, number> = {};
   let activeStep = "authentication";
+  let failedStep: string | undefined;
   let failed = false;
   async function measure<T>(step: string, operation: () => Promise<T>) {
     activeStep = step;
     const stepStartedAt = performance.now();
     try {
       return await operation();
+    } catch (error) {
+      failedStep = step;
+      throw error;
     } finally {
       timings[step] = Math.round(performance.now() - stepStartedAt);
     }
   }
 
   try {
-    const { user } = await measure("authentication", () => requireUser());
-    requireRole(user, [ROLES.ALUMNI]);
-
     const { studyId } = await params;
-    const context = await measure("study", () => getStudyContext(studyId));
+    const [{ user }, context] = await Promise.all([
+      measure("authentication", () => requireUser()),
+      measure("study", () => getStudyContext(studyId)),
+    ]);
+    requireRole(user, [ROLES.ALUMNI]);
 
     if (!context) {
       return NextResponse.json(
@@ -187,19 +190,12 @@ export async function PUT(
       saveFormResponse(saveInput),
     );
 
-    await measure("audit", () =>
-      recordUserAuditEventSafely(user, {
-        action: "response.saved",
-        targetType: "form_response",
-        targetId: response.id,
-        metadata: { studyPeriodId: studyId, status: response.status },
-      }),
-    );
-
     activeStep = "finalize";
     if (shouldOrganize) {
       after(async () => {
         try {
+          const { organizeResponseDriveFolder } =
+            await import("@/lib/google-drive/organize-response");
           await organizeResponseDriveFolder(response);
         } catch (error) {
           console.error("Failed to organize the new tracer response:", error);
@@ -213,7 +209,10 @@ export async function PUT(
     });
     result.headers.set(
       "Server-Timing",
-      Object.entries(timings)
+      Object.entries({
+        ...timings,
+        total: Math.round(performance.now() - startedAt),
+      })
         .map(([step, duration]) => `${step};dur=${duration}`)
         .join(", "),
     );
@@ -243,7 +242,7 @@ export async function PUT(
       console.info("Study response save timing:", {
         totalMs,
         stepsMs: timings,
-        failedStep: failed ? activeStep : undefined,
+        failedStep: failed ? (failedStep ?? activeStep) : undefined,
       });
     }
   }
@@ -315,6 +314,8 @@ export async function DELETE(
     }
 
     try {
+      const { deleteResponseDriveData } =
+        await import("@/lib/google-drive/response-cleanup");
       await deleteResponseDriveData(claimedResponse.id);
       await deleteFormResponse(claimedResponse.id);
     } catch (error) {
