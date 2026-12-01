@@ -35,7 +35,7 @@ export function TableActionMenu({ label, items }: TableActionMenuProps) {
         }
         aria-label={label}
       >
-        <LuEllipsisVertical aria-hidden="true" animated />
+        <LuEllipsisVertical aria-hidden="true" />
       </Menu.Trigger>
 
       <Menu.Portal>

@@ -34,7 +34,6 @@ export default function ErrorState({
           onClick={onRetry}
         >
           <LuRefreshCw
-            animated={!retrying}
             className={retrying ? "animate-spin" : undefined}
           />
           {retrying ? "Refreshing..." : retryLabel}

@@ -187,7 +187,7 @@ export function AuditLogSection() {
               setOpen(true);
             }}
           >
-            <LuEye aria-hidden="true" animated />
+            <LuEye aria-hidden="true" />
             View activity log
           </Button>
         </div>

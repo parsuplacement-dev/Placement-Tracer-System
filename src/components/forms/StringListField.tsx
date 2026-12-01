@@ -91,7 +91,7 @@ export function StringListField({
               size="icon-lg"
               aria-label={`Remove ${fieldName} ${index + 1}`}
             >
-              <LuX size={18} animated />
+              <LuX size={18} />
             </Button>
           )}
         </div>
@@ -104,7 +104,7 @@ export function StringListField({
           variant="outline"
           size="sm"
         >
-          <LuPlus size={16} animated />
+          <LuPlus size={16} />
           {addButtonLabel}
         </Button>
       )}

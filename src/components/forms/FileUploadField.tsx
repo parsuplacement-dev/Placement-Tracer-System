@@ -381,7 +381,7 @@ export function FileUploadField({
                       onKeyDown={(event) => event.stopPropagation()}
                       aria-label={`Remove ${document.filename}`}
                     >
-                      <LuX size={18} animated />
+                      <LuX size={18} />
                     </Button>
                   )}
                 </div>
@@ -452,7 +452,7 @@ export function FileUploadField({
                       onKeyDown={(event) => event.stopPropagation()}
                       aria-label={`Remove ${file.name}`}
                     >
-                      <LuX size={18} animated />
+                      <LuX size={18} />
                     </Button>
                   )}
                 </div>

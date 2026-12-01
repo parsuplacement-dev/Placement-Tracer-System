@@ -113,7 +113,7 @@ export default function ExportButton({
         variant="success"
         disabled={downloading !== null}
       >
-        <LuDownload animated />
+        <LuDownload />
         {downloading ? `Preparing ${downloading.toUpperCase()}...` : label}
       </Button>
 

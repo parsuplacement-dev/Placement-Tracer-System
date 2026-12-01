@@ -237,7 +237,7 @@ export default function StudyScheduler({
           </p>
         </div>
         <Button type="button" variant="default" onClick={openCreateForm}>
-          <LuPlus size={16} animated />
+          <LuPlus size={16} />
           Create Study
         </Button>
       </header>
@@ -516,7 +516,7 @@ export default function StudyScheduler({
                   aria-label="Delete study"
                   title="Delete study"
                 >
-                  <LuTrash2 animated />
+                  <LuTrash2 />
                 </Button>
                 {study.status === "closed" ? (
                   <Button
@@ -527,7 +527,7 @@ export default function StudyScheduler({
                       setPendingStatusChange({ study, status: "open" })
                     }
                   >
-                    <LuPlay animated />
+                    <LuPlay />
                     {study.responseCount > 0 ? "Reopen" : "Open"}
                   </Button>
                 ) : (

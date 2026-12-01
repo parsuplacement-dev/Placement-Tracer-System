@@ -51,14 +51,6 @@ export default defineConfig(({ mode }) => {
               return "charts-vendor";
             }
 
-            if (moduleId.includes("/@animateicons/react/dist/chunk-")) {
-              return "animateicons-runtime";
-            }
-
-            if (moduleId.includes("/@animateicons/react/dist/lucide.js")) {
-              return "animateicons-lucide";
-            }
-
             if (moduleId.includes("/node_modules/tailwind-merge/")) {
               return "tailwind-merge";
             }

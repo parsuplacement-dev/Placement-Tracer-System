@@ -349,7 +349,7 @@ export default function ResponseWorkspace({
         </p>
 
         <Button variant="default" size="lg" onClick={openForm} className="mt-6">
-          <LuPlus size={16} animated />
+          <LuPlus size={16} />
           Add New Response
         </Button>
 
@@ -439,7 +439,7 @@ export default function ResponseWorkspace({
                   aria-label="Delete response"
                   title="Delete response"
                 >
-                  <LuTrash2 aria-hidden="true" size={18} animated />
+                  <LuTrash2 aria-hidden="true" size={18} />
                 </Button>
               )}
             </div>

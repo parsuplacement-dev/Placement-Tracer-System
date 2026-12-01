@@ -448,7 +448,7 @@ export default function Modal({
                         : undefined
                     }
                   >
-                    <LuX aria-hidden="true" size={22} animated />
+                    <LuX aria-hidden="true" size={22} />
                   </Button>
                 )}
               </header>

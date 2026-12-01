@@ -1,34 +1,32 @@
-
 import { Input } from "../../ui/input";
 import { TableSkeletonRows } from "../../ui/table-content-state";
 import {
-  LuChevronRight as AnimatedChevronRightIcon,
-  LuCloudUpload as AnimatedCloudIcon,
-  LuEllipsisVertical as AnimatedEllipsisVerticalIcon,
-  LuExternalLink as AnimatedExternalLinkIcon,
-  LuFileText as AnimatedFileTextIcon,
-  LuFolder as AnimatedFolderIcon,
-  LuImage as AnimatedImageIcon,
-  LuInfo as AnimatedInfoIcon,
-  LuPencil as AnimatedPencilIcon,
-  LuPlus as AnimatedPlusIcon,
-  LuRefreshCw as AnimatedRefreshIcon,
-  LuSettings2 as AnimatedFolderSettingsIcon,
-  LuTrash2 as AnimatedTrashIcon,
-  LuUpload as AnimatedUploadIcon,
+  LuChevronRight,
+  LuCloudUpload,
+  LuEllipsisVertical,
+  LuExternalLink,
+  LuFileText,
+  LuFolder,
+  LuImage,
+  LuInfo,
+  LuPencil,
+  LuPlus,
+  LuRefreshCw,
+  LuSettings2,
+  LuTrash2,
+  LuUpload,
   LuArrowUpDown,
   LuChevronDown,
   LuChevronUp,
-  type SystemIconHandle,
 } from "../../ui/icons";
 
 import { Button } from "../../ui/button";
 import { Checkbox } from "../../ui/checkbox";
 
-import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FileUploadField } from "../../forms/FileUploadField";
 import { fieldStyles as styles } from "../../forms/graduate-tracer/shared";
-import { useReducedMotionPreference } from "../../../../lib/hooks/use-reduced-motion-preference";
+
 import ConfirmationDialog from "../../ui/ConfirmationDialog";
 import FormModal from "../../ui/FormModal";
 import LoadingState from "../../ui/LoadingState";
@@ -135,40 +133,17 @@ function formatFileType(item: DriveBrowserItem) {
   return item.mimeType.split("/").at(-1)?.toUpperCase() ?? "File";
 }
 
-const FileIcon = forwardRef<SystemIconHandle, { item: DriveBrowserItem }>(
-  function FileIcon({ item }, ref) {
-    if (item.isFolder) {
-      return (
-        <AnimatedFolderIcon
-          ref={ref}
-          className="text-warning"
-          size={22}
-          duration={0.65}
-        />
-      );
-    }
+function FileIcon({ item }: { item: DriveBrowserItem }) {
+  if (item.isFolder) {
+    return <LuFolder className="text-warning" size={22} />;
+  }
 
-    if (item.mimeType.startsWith("image/")) {
-      return (
-        <AnimatedImageIcon
-          ref={ref}
-          className="text-secondary-foreground"
-          size={22}
-          duration={0.65}
-        />
-      );
-    }
+  if (item.mimeType.startsWith("image/")) {
+    return <LuImage className="text-secondary-foreground" size={22} />;
+  }
 
-    return (
-      <AnimatedFileTextIcon
-        ref={ref}
-        className="text-muted-foreground"
-        size={22}
-        duration={0.65}
-      />
-    );
-  },
-);
+  return <LuFileText className="text-muted-foreground" size={22} />;
+}
 
 function FileSearchField({ onSearch }: { onSearch: (value: string) => void }) {
   const [value, setValue] = useState("");
@@ -199,11 +174,9 @@ function FileSearchField({ onSearch }: { onSearch: (value: string) => void }) {
 
 export default function DriveFileBrowser() {
   const { showToast } = useToast();
-  const reduceMotion = useReducedMotionPreference();
   const [folder, setFolder] = useState<FolderPayload | null>(null);
   const folderIdRef = useRef<string | undefined>(undefined);
   const latestRequestIdRef = useRef(0);
-  const itemIconRefs = useRef(new Map<string, SystemIconHandle>());
   const [items, setItems] = useState<DriveBrowserItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInputKey, setSearchInputKey] = useState(0);
@@ -796,7 +769,7 @@ export default function DriveFileBrowser() {
           aria-label="About Drive synchronization"
           className="text-muted-foreground"
         >
-          <AnimatedInfoIcon size={19} />
+          <LuInfo size={19} />
         </Button>
       </header>
       <section className="rounded-3xl border border-border bg-card shadow-sm">
@@ -819,7 +792,7 @@ export default function DriveFileBrowser() {
                 }
                 className="whitespace-nowrap rounded-2xl text-muted-foreground disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <AnimatedUploadIcon size={17} /> Upload files
+                <LuUpload size={17} /> Upload files
               </Button>
               <Button
                 type="button"
@@ -829,7 +802,7 @@ export default function DriveFileBrowser() {
                 onClick={() => setShowNewFolder(true)}
                 className="whitespace-nowrap rounded-2xl disabled:cursor-not-allowed disabled:opacity-45"
               >
-                <AnimatedPlusIcon size={17} /> New folder
+                <LuPlus size={17} /> New folder
               </Button>
             </div>
           </div>
@@ -842,10 +815,9 @@ export default function DriveFileBrowser() {
               {folder.breadcrumbs.map((crumb, index) => (
                 <div key={crumb.id} className="flex min-w-0 items-center gap-1">
                   {index > 0 && (
-                    <AnimatedChevronRightIcon
+                    <LuChevronRight
                       className="shrink-0 text-primary"
                       size={16}
-                      animated={false}
                     />
                   )}
                   <Button
@@ -899,20 +871,14 @@ export default function DriveFileBrowser() {
                   <div className="hidden h-3 w-12 rounded bg-muted lg:block" />
                   <div className="hidden h-3 w-16 rounded bg-muted lg:block" />
                   <div className="hidden h-3 w-24 rounded bg-muted lg:block" />
-                  {canUpload && (
-                    <div className="size-9 rounded-xl bg-muted" />
-                  )}
+                  {canUpload && <div className="size-9 rounded-xl bg-muted" />}
                 </>
               )}
             />
           </div>
         ) : items.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center p-8 text-center text-muted-foreground">
-            <AnimatedCloudIcon
-              size={36}
-              animated={false}
-              className="mb-3 text-primary"
-            />
+            <LuCloudUpload size={36} className="mb-3 text-primary" />
             <p className="font-semibold text-foreground">
               {isSearching ? "No matching files found" : "This folder is empty"}
             </p>
@@ -951,7 +917,7 @@ export default function DriveFileBrowser() {
                   variant="outline"
                   size="sm"
                 >
-                  <AnimatedChevronRightIcon size={15} /> Move
+                  <LuChevronRight size={15} /> Move
                 </Button>
                 <Button
                   type="button"
@@ -959,7 +925,7 @@ export default function DriveFileBrowser() {
                   variant="destructive"
                   size="sm"
                 >
-                  <AnimatedTrashIcon size={15} /> Delete
+                  <LuTrash2 size={15} /> Delete
                 </Button>
                 <Button
                   type="button"
@@ -978,7 +944,6 @@ export default function DriveFileBrowser() {
                   key={item.id}
                   data-file-row
                   onPointerUp={(event) => {
-                    itemIconRefs.current.get(item.id)?.stopAnimation();
                     if (
                       event.pointerType === "mouse" ||
                       (event.target as HTMLElement).closest(
@@ -989,21 +954,6 @@ export default function DriveFileBrowser() {
                     }
                     openBrowserItem(item);
                   }}
-                  onPointerDown={(event) => {
-                    if (!reduceMotion && event.pointerType !== "mouse") {
-                      itemIconRefs.current.get(item.id)?.startAnimation();
-                    }
-                  }}
-                  onPointerEnter={() =>
-                    !reduceMotion &&
-                    itemIconRefs.current.get(item.id)?.startAnimation()
-                  }
-                  onPointerLeave={() =>
-                    itemIconRefs.current.get(item.id)?.stopAnimation()
-                  }
-                  onPointerCancel={() =>
-                    itemIconRefs.current.get(item.id)?.stopAnimation()
-                  }
                   onDoubleClick={(event) => {
                     if (
                       (event.target as HTMLElement).closest(
@@ -1060,13 +1010,7 @@ export default function DriveFileBrowser() {
                     className="col-span-2 h-auto w-full min-w-0 justify-start gap-3 text-left"
                   >
                     <span className="flex shrink-0 items-center self-center">
-                      <FileIcon
-                        ref={(handle) => {
-                          if (handle) itemIconRefs.current.set(item.id, handle);
-                          else itemIconRefs.current.delete(item.id);
-                        }}
-                        item={item}
-                      />
+                      <FileIcon item={item} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-foreground">
@@ -1113,7 +1057,7 @@ export default function DriveFileBrowser() {
                         aria-expanded={activeMenuId === item.id}
                         className="text-muted-foreground hover:bg-card hover:text-foreground aria-expanded:bg-card aria-expanded:text-foreground"
                       >
-                        <AnimatedEllipsisVerticalIcon size={18} />
+                        <LuEllipsisVertical size={18} />
                       </Button>
                       {activeMenuId === item.id && (
                         <div className="absolute top-[calc(100%+0.25rem)] right-0 z-60 w-44 overflow-hidden rounded-xl border border-border bg-card p-2 shadow-xl">
@@ -1127,7 +1071,7 @@ export default function DriveFileBrowser() {
                               setRenamingItem(item);
                             }}
                           >
-                            <AnimatedPencilIcon size={15} />
+                            <LuPencil size={15} />
                             Rename
                           </Button>
                           <Button
@@ -1139,7 +1083,7 @@ export default function DriveFileBrowser() {
                               void openMoveDialog([item]);
                             }}
                           >
-                            <AnimatedChevronRightIcon size={15} />
+                            <LuChevronRight size={15} />
                             Move
                           </Button>
                           <Button
@@ -1151,7 +1095,7 @@ export default function DriveFileBrowser() {
                               setInfoItem(item);
                             }}
                           >
-                            <AnimatedInfoIcon size={15} />
+                            <LuInfo size={15} />
                             Info
                           </Button>
                           <Button
@@ -1163,7 +1107,7 @@ export default function DriveFileBrowser() {
                               setDeletingItems([item]);
                             }}
                           >
-                            <AnimatedTrashIcon size={15} />
+                            <LuTrash2 size={15} />
                             Delete
                           </Button>
                         </div>
@@ -1190,10 +1134,7 @@ export default function DriveFileBrowser() {
                 })
               }
             >
-              <AnimatedRefreshIcon
-                animated={!loadingMore}
-                className={loadingMore ? "animate-spin" : ""}
-              />
+              <LuRefreshCw className={loadingMore ? "animate-spin" : ""} />
               {loadingMore ? "Loading..." : "Load more"}
             </Button>
           </div>
@@ -1325,11 +1266,7 @@ export default function DriveFileBrowser() {
                       className="flex min-w-0 items-center gap-1"
                     >
                       {index > 0 && (
-                        <AnimatedChevronRightIcon
-                          className="text-primary"
-                          size={16}
-                          animated={false}
-                        />
+                        <LuChevronRight className="text-primary" size={16} />
                       )}
                       <Button
                         type="button"
@@ -1373,17 +1310,16 @@ export default function DriveFileBrowser() {
                           onClick={() => void loadMoveFolder(item.id)}
                           className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-data-hover"
                         >
-                          <AnimatedFolderIcon
+                          <LuFolder
                             className="shrink-0 text-warning"
                             size={21}
                           />
                           <span className="truncate text-sm font-semibold text-foreground">
                             {item.name}
                           </span>
-                          <AnimatedChevronRightIcon
+                          <LuChevronRight
                             className="ml-auto shrink-0 text-primary"
                             size={16}
-                            animated={false}
                           />
                         </Button>
                       </div>
@@ -1482,10 +1418,9 @@ export default function DriveFileBrowser() {
               onClick={() => void prepareFolders()}
               className="whitespace-nowrap disabled:cursor-wait disabled:opacity-60"
             >
-              <AnimatedFolderSettingsIcon
+              <LuSettings2
                 className={preparing ? "animate-spin" : ""}
                 size={17}
-                animated={!preparing}
               />
               {preparing ? "Syncing Drive..." : "Sync Drive"}
             </Button>
@@ -1579,11 +1514,7 @@ export default function DriveFileBrowser() {
               />
             ) : (
               <div className="flex min-h-96 flex-1 flex-col items-center justify-center rounded-xl border border-border bg-card p-8 text-center">
-                <AnimatedFileTextIcon
-                  size={40}
-                  animated={false}
-                  className="text-primary"
-                />
+                <LuFileText size={40} className="text-primary" />
                 <p className="mt-4 font-semibold text-foreground">
                   This format cannot be previewed securely in the browser.
                 </p>
@@ -1605,7 +1536,7 @@ export default function DriveFileBrowser() {
                   />
                 }
               >
-                <AnimatedExternalLinkIcon size={16} /> Open in new tab
+                <LuExternalLink size={16} /> Open in new tab
               </Button>
             </ModalActions>
           </div>

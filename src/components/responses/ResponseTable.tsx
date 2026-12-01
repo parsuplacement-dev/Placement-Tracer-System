@@ -539,9 +539,6 @@ export default function ResponseTable({
                                   <LuRefreshCw
                                     aria-hidden="true"
                                     size={16}
-                                    animated={
-                                      organizingResponseId !== response.id
-                                    }
                                     className={
                                       organizingResponseId === response.id
                                         ? "animate-spin"
@@ -561,9 +558,9 @@ export default function ResponseTable({
                               : "View Response",
                           icon:
                             response.source === "admin_import" ? (
-                              <LuPencil aria-hidden="true" size={16} animated />
+                              <LuPencil aria-hidden="true" size={16} />
                             ) : (
-                              <LuEye aria-hidden="true" size={16} animated />
+                              <LuEye aria-hidden="true" size={16} />
                             ),
                           onSelect: () => setSelectedSurveyId(response.id),
                         },
@@ -577,7 +574,6 @@ export default function ResponseTable({
                                   <LuTrash2
                                     aria-hidden="true"
                                     size={16}
-                                    animated
                                   />
                                 ),
                                 onSelect: () => {

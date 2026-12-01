@@ -56,7 +56,7 @@ export default function AdminStudiesPage() {
         </p>
       </div>
       <Button type="button" variant="default" disabled={!data}>
-        <LuPlus size={16} animated />
+        <LuPlus size={16} />
         Create Study
       </Button>
     </header>

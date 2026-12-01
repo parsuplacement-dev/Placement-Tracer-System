@@ -260,9 +260,9 @@ export default function ResponsesPage() {
               className="flex-1 md:flex-none"
             >
               {manualDraftId ? (
-                <LuPencil size={16} animated />
+                <LuPencil size={16} />
               ) : (
-                <LuPlus size={16} animated />
+                <LuPlus size={16} />
               )}
               {manualDraftId ? "Edit Draft Response" : "Add Manual Response"}
             </Button>
@@ -274,7 +274,7 @@ export default function ResponsesPage() {
                 aria-label="Delete draft response"
                 title="Delete draft response"
               >
-                <LuTrash2 size={16} animated />
+                <LuTrash2 size={16} />
               </Button>
             )}
           </div>
@@ -394,7 +394,6 @@ export default function ResponsesPage() {
             >
               <LuRefreshCw
                 size={16}
-                animated={!refreshOnCooldown}
                 className={refreshOnCooldown ? "animate-spin" : undefined}
               />
               Refresh

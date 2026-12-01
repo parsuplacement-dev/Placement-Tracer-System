@@ -570,7 +570,7 @@ export default function AccountsTable({
                       items={[
                         {
                           label: "View Account",
-                          icon: <LuEye aria-hidden="true" size={16} animated />,
+                          icon: <LuEye aria-hidden="true" size={16} />,
                           onSelect: () => openAccount(account),
                         },
                         ...(account.id !== currentUserId
@@ -799,7 +799,7 @@ export default function AccountsTable({
                       openDeleteConfirmation(account);
                     }}
                   >
-                    <LuTrash2 aria-hidden="true" animated />
+                    <LuTrash2 aria-hidden="true" />
                     Delete Account
                   </Button>
                 )}
