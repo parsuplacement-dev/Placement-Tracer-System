@@ -27,7 +27,7 @@ offline.
 
 | Area              | Implementation                                                                |
 | ----------------- | ----------------------------------------------------------------------------- |
-| Frontend          | Vite + React `19.2.4`, TypeScript 5; client-side routes for all 16 UI pages  |
+| Frontend          | Vite + React `19.2.4`, TypeScript 5; client-side routes for all 16 UI pages   |
 | API               | Fastify 5; all 54 discovered API method declarations are registered           |
 | Styling           | Tailwind CSS 4, semantic CSS variables, Base UI, and shared UI primitives     |
 | Forms             | React Hook Form and Zod                                                       |
@@ -50,12 +50,11 @@ Vite + React browser app (port 5173)
        -> lib/forms + lib/google-drive -> Google Drive
 
 Vercel:
-one Fastify function (server.js)
-  -> /api routes + built Vite SPA assets and deep-link fallback
-       -> Supabase Auth/PostgreSQL and Google Drive
+Vite static output (dist/) + Fastify catch-all function (api/[...path].ts)
+  -> /api routes -> Supabase Auth/PostgreSQL and Google Drive
 ```
 
-The Vite SPA contains all 16 UI destinations, and Fastify implements the API routes. The root `server.js` entry serves the API, built `dist/` assets, and the client-side route fallback from one origin. `npm run build` compiles the backend TypeScript into `server-build/` so the server can load the runtime modules. `npm run dev` starts the local Fastify API and Vite dev server.
+The Vite SPA contains all 16 UI destinations, and Fastify implements the API routes. On Vercel, `dist/` is served as static output and `api/[...path].ts` forwards API requests to Fastify. `server.local.ts` is the standalone listener for non-Vercel hosting. `npm run build` compiles the backend TypeScript into `server-build/` for that standalone server. `npm run dev` starts the local Fastify API and Vite dev server.
 
 Fastify is the authorization boundary for the Vite application. Client session checks control presentation only; protected API operations verify identity, role, and organizational scope server-side.
 
@@ -139,11 +138,11 @@ Copy `.env.example` to `.env` and fill in the values. Environment files are igno
 | `SUPABASE_URL`                |   Yes    | Supabase project API URL.                                                                               |
 | `SUPABASE_PUBLISHABLE_KEY`    |   Yes    | Server-side session client key used by the Fastify API.                                                 |
 | `SUPABASE_SECRET_KEY`         |   Yes    | Server-only privileged database key. Never expose with `VITE_`.                                         |
-| `PUBLIC_APP_URL`              |   No     | Canonical frontend origin; on Vercel, unset previews use the deployment URL.                             |
-| `CORS_ORIGINS`                |   No     | Additional exact origins; Vercel deployment and production URLs are included automatically.             |
+| `PUBLIC_APP_URL`              |    No    | Canonical frontend origin; on Vercel, unset previews use the deployment URL.                            |
+| `CORS_ORIGINS`                |    No    | Additional exact origins; Vercel deployment and production URLs are included automatically.             |
 | `GOOGLE_DRIVE_CLIENT_ID`      |   Yes    | OAuth client used to authorize Drive access.                                                            |
 | `GOOGLE_DRIVE_CLIENT_SECRET`  |   Yes    | Server-only OAuth client secret.                                                                        |
-| `GOOGLE_DRIVE_REDIRECT_URI`   |   Local  | Exact Drive callback, normally `http://localhost:3001/api/auth/google-drive/callback` locally.          |
+| `GOOGLE_DRIVE_REDIRECT_URI`   |  Local   | Exact Drive callback, normally `http://localhost:3001/api/auth/google-drive/callback` locally.          |
 | `GOOGLE_DRIVE_REFRESH_TOKEN`  |   Yes    | Long-lived token used by the server's Drive client.                                                     |
 | `GOOGLE_DRIVE_ROOT_FOLDER_ID` |   Yes    | ID of the root folder managed by this application.                                                      |
 | `TRUST_PROXY_HEADERS`         |    No    | Set only behind a trusted proxy that overwrites forwarded IP headers. Vercel is detected automatically. |
@@ -240,7 +239,7 @@ npm audit --omit=dev
 
 ## Deployment
 
-The deployment target is one Fastify server serving the API and Vite SPA from the same origin. Run `npm run build` to generate the Vite assets and backend runtime modules. Fastify source lives under `backend/`; the static plugin serves hashed build assets with long-lived cache headers, while HTML remains revalidatable. No separate frontend/API origin is required.
+On Vercel, the deployment serves Vite's `dist/` output statically and runs Fastify through `api/[...path].ts`; `vercel.json` configures the build and client-side route fallback. Vite assets, including `public/sw.js`, are served by the CDN. For standalone hosting, run `npm run build` to generate both the Vite assets and backend runtime modules, then start `server.local.ts` with Node.js 24. No separate frontend/API origin is required.
 
 1. Keep the Vercel Node.js runtime on 24.x and configure the required environment variables from the table above in the correct Vercel environments.
 2. Set `PUBLIC_APP_URL` to the canonical production origin. For previews, leave it unset so the API uses `VERCEL_URL`, or set a preview-specific origin.
@@ -251,7 +250,7 @@ The deployment target is one Fastify server serving the API and Vite SPA from th
 7. Fastify applies the legacy CSP, referrer, permissions, content-type, and frame protections to the SPA and API; the Admin Files content route retains its stricter document policy. The service worker is served with explicit scope and revalidation headers.
 8. The in-memory rate limiter is per function instance and is not a shared production quota across Vercel instances. Configure Vercel Firewall rate limits or a shared limiter before relying on these thresholds as a security control.
 
-The selected single-function deployment keeps sessions same-origin, but static responses also pass through the Fastify function rather than a separate Vite static project. The Vercel Fastify build and real Supabase/Google Drive flows still require preview-deployment acceptance. Do not apply a remote Supabase migration without reviewing the target and obtaining approval.
+The Vercel deployment keeps sessions same-origin while static assets bypass the API function. Validate the Vercel function build and real Supabase/Google Drive flows in a preview deployment before switching production traffic. Do not apply a remote Supabase migration without reviewing the target and obtaining approval.
 
 ## Data model
 
