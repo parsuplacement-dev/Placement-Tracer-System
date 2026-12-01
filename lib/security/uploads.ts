@@ -1,5 +1,18 @@
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
+export interface UploadableFile {
+  name: string;
+  type: string;
+  size: number;
+  arrayBuffer(): Promise<ArrayBuffer>;
+  slice(
+    start?: number,
+    end?: number,
+  ): {
+    arrayBuffer(): Promise<ArrayBuffer>;
+  };
+}
+
 export class UploadValidationError extends Error {
   constructor(message: string) {
     super(message);
@@ -47,7 +60,10 @@ function signatureMatches(ext: string, bytes: Uint8Array) {
   return false;
 }
 
-export async function validateUpload(file: File, scope: "document" | "admin") {
+export async function validateUpload(
+  file: UploadableFile,
+  scope: "document" | "admin",
+) {
   validateUploadMetadata(file.name, file.type, file.size, scope);
 
   const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());

@@ -69,13 +69,17 @@ test("worker leaves APIs, auth, documents, RSC and mutations to the network", as
     "/api/auth/logout",
     "/api/admin/files/1/content",
     "/admin?_rsc=abc",
-    "https://other.test/_next/static/app.js",
+    "https://other.test/assets/app-12345678.js",
   ]) {
     assert.equal(await sw.request(path), undefined);
   }
-  assert.equal(await sw.request("/_next/static/app.js"), undefined);
+  assert.equal(await sw.request("/assets/app-12345678.js"), undefined);
   assert.equal(
-    await sw.request("/_next/static/app.js", {
+    await sw.request("/assets/app.js", { destination: "script" }),
+    undefined,
+  );
+  assert.equal(
+    await sw.request("/assets/app-12345678.js", {
       method: "POST",
       destination: "script",
     }),
@@ -86,11 +90,13 @@ test("worker leaves APIs, auth, documents, RSC and mutations to the network", as
 
 test("worker reuses downloaded static assets and bounds storage", async () => {
   const sw = worker();
-  await sw.request("/_next/static/app.js", { destination: "script" });
-  await sw.request("/_next/static/app.js", { destination: "script" });
+  await sw.request("/assets/app-12345678.js", { destination: "script" });
+  await sw.request("/assets/app-12345678.js", { destination: "script" });
   assert.equal(sw.fetches(), 1);
   for (let index = 0; index < 165; index++) {
-    await sw.request(`/_next/static/${index}.js`, { destination: "script" });
+    await sw.request(`/assets/${index}-12345678.js`, {
+      destination: "script",
+    });
   }
   assert.equal(sw.stored.size, 160);
 });
@@ -114,7 +120,7 @@ test("storage restrictions do not prevent online asset downloads", async () => {
   const sw = worker({ storageDenied: true });
   assert.equal(
     await (
-      await sw.request("/_next/static/app.js", { destination: "script" })
+      await sw.request("/assets/app-12345678.js", { destination: "script" })
     )?.text(),
     "online",
   );

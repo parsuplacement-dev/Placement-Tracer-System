@@ -1,10 +1,10 @@
-import { getAdminFilesHierarchyKey } from "./initialize-hierarchy";
-import { getDriveRootId } from "./browser";
-import { getRegisteredDriveFolder } from "@/lib/repositories/google-drive-folders.repository";
+import { getAdminFilesHierarchyKey } from "./initialize-hierarchy.ts";
+import { getDriveRootId } from "./browser.ts";
+import { getRegisteredDriveFolder } from "../repositories/google-drive-folders.repository.ts";
 import {
   isIndexedDriveDescendant,
   requireIndexedDriveBrowserItem,
-} from "@/lib/repositories/google-drive-items.repository";
+} from "../repositories/google-drive-items.repository.ts";
 
 export async function requireAdminDirectoryItem(fileId: string) {
   const rootId = getDriveRootId();

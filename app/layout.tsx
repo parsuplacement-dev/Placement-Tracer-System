@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import "../src/globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { MotionPreferenceProvider } from "@/components/settings/MotionPreference";
 import { PwaProvider } from "@/components/pwa/PwaProvider";

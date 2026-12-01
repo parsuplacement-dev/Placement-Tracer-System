@@ -2,6 +2,11 @@
 
 **Print this page and keep it handy!**
 
+> **Legacy reference:** Several commands and architecture examples below refer
+> to the old Next.js app. Use [QUICK_START.md](QUICK_START.md) for current
+> Vite + React + Fastify commands and
+> [README.md](../README.md) for Vercel deployment settings.
+
 ---
 
 ## 🚀 Essential Commands

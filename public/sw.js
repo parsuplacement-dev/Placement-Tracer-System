@@ -1,7 +1,7 @@
 // Only public assets belong in these caches. Never store HTML, RSC, API,
 // authentication responses, uploaded documents, or account data.
 const CACHE_PREFIX = "parsu-tracer-pwa-";
-const STATIC_CACHE = `${CACHE_PREFIX}static-v1`;
+const STATIC_CACHE = `${CACHE_PREFIX}static-v2`;
 const OFFLINE_CACHE = `${CACHE_PREFIX}offline-v1`;
 const OFFLINE_URL = "/offline.html";
 const MAX_ASSETS = 160;
@@ -46,10 +46,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Next.js production assets have content-addressed URLs. Restrict both the
-  // path and destination so server component responses cannot enter the cache.
+  // Cache only Vite's fingerprinted assets, never pages or API responses.
+  const isFingerprintedAsset = /-[A-Za-z0-9_-]{8,}\.[^/]+$/.test(url.pathname);
   if (
-    !url.pathname.startsWith("/_next/static/") ||
+    !url.pathname.startsWith("/assets/") ||
+    !isFingerprintedAsset ||
     !["script", "style", "font"].includes(request.destination)
   )
     return;

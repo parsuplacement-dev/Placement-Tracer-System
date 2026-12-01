@@ -2,16 +2,13 @@
 
 import type { IconHandle } from "@animateicons/react";
 import {
-  createContext,
   forwardRef,
-  useContext,
   useEffect,
   useImperativeHandle,
   useRef,
   type ComponentType,
   type HTMLAttributes,
   type RefAttributes,
-  type ReactNode,
 } from "react";
 import {
   AccessibilityIcon,
@@ -74,13 +71,17 @@ import {
 
 import { useReducedMotionPreference } from "@/lib/hooks/use-reduced-motion-preference";
 import { cn } from "@/lib/utils";
+import { useIconInteractionState } from "./icon-interaction";
 
-export type SystemIconProps = Omit<HTMLAttributes<HTMLElement>, "color"> & {
+export type SystemIconProps = {
   size?: number;
   color?: string;
+  className?: string;
   animated?: boolean;
   duration?: number;
 };
+
+export type SystemIconHandle = IconHandle;
 
 type AnimatedIconComponent = ComponentType<
   {
@@ -93,29 +94,13 @@ type AnimatedIconComponent = ComponentType<
     RefAttributes<IconHandle>
 >;
 
-const IconInteractionContext = createContext<boolean | null>(null);
-
-export function IconInteractionProvider({
-  active,
-  children,
-}: {
-  active: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <IconInteractionContext.Provider value={active}>
-      {children}
-    </IconInteractionContext.Provider>
-  );
-}
-
 function animatedIcon(Icon: AnimatedIconComponent) {
   return forwardRef<IconHandle, SystemIconProps>(function SystemAnimatedIcon(
     { animated, className, size = 16, ...props },
     forwardedRef,
   ) {
+    const interactionActive = useIconInteractionState();
     const reduceMotion = useReducedMotionPreference();
-    const interactionActive = useContext(IconInteractionContext);
     const iconRef = useRef<IconHandle>(null);
     const shouldAnimate = animated ?? interactionActive !== null;
 
@@ -173,59 +158,64 @@ function staticIcon(Icon: StaticIconComponent) {
   };
 }
 
-export const LuAccessibility = animatedIcon(AccessibilityIcon);
-export const LuArrowUpDown = staticIcon(ArrowUpDown);
-export const LuBookOpen = animatedIcon(BookOpenIcon);
-export const LuBriefcaseBusiness = staticIcon(BriefcaseBusiness);
-export const LuCalendarClock = animatedIcon(CalendarIcon);
-export const LuCalendarDays = staticIcon(CalendarDays);
-export const LuChartNoAxesCombined = animatedIcon(ChartNoAxesCombinedIcon);
-export const LuCheck = animatedIcon(CheckIcon);
-export const LuChevronDown = animatedIcon(ChevronDownIcon);
-export const LuChevronUp = staticIcon(ChevronUp);
-export const LuCopy = staticIcon(Copy);
-export const LuChevronRight = animatedIcon(ChevronRightIcon);
-export const LuCircleAlert = animatedIcon(TriangleAlertIcon);
-export const LuCircleCheck = animatedIcon(CircleCheckIcon);
-export const LuCircleHelp = staticIcon(CircleHelp);
-export const LuClock3 = staticIcon(Clock3);
-export const LuCloudUpload = animatedIcon(UploadIcon);
-export const LuDownload = animatedIcon(DownloadIcon);
-export const LuEllipsis = animatedIcon(EllipsisIcon);
-export const LuEllipsisVertical = animatedIcon(EllipsisVerticalIcon);
-export const LuExternalLink = animatedIcon(ExternalLinkIcon);
-export const LuEye = animatedIcon(EyeIcon);
-export const LuFilePenLine = staticIcon(FilePenLine);
-export const LuFileSpreadsheet = animatedIcon(FileTextIcon);
-export const LuFileText = animatedIcon(FileTextIcon);
-export const LuFileType2 = staticIcon(FileType2);
-export const LuFilterX = animatedIcon(FilterIcon);
-export const LuFolder = animatedIcon(FolderIcon);
-export const LuFolderOpen = animatedIcon(FolderOpenIcon);
-export const LuGraduationCap = staticIcon(GraduationCap);
-export const LuHistory = staticIcon(History);
-export const LuHouse = animatedIcon(HouseIcon);
-export const LuImage = animatedIcon(ImageIcon);
-export const LuInfo = animatedIcon(InfoIcon);
-export const LuLock = animatedIcon(LockIcon);
-export const LuMail = animatedIcon(MailIcon);
-export const LuMinus = animatedIcon(MinusIcon);
-export const LuMonitor = animatedIcon(LaptopIcon);
-export const LuMoon = animatedIcon(MoonIcon);
-export const LuPanelLeftClose = animatedIcon(ChevronsLeftIcon);
-export const LuPanelLeftOpen = animatedIcon(ChevronsRightIcon);
-export const LuPalette = staticIcon(Palette);
-export const LuPencil = animatedIcon(PencilIcon);
-export const LuPlay = animatedIcon(PlayIcon);
-export const LuPlus = animatedIcon(PlusIcon);
-export const LuRefreshCw = animatedIcon(RefreshCwIcon);
-export const LuSearch = animatedIcon(SearchIcon);
-export const LuSettings2 = animatedIcon(SettingsIcon);
-export const LuShieldCheck = animatedIcon(ShieldCheckIcon);
-export const LuSun = animatedIcon(SunIcon);
-export const LuTrash2 = animatedIcon(Trash2Icon);
-export const LuUpload = animatedIcon(UploadIcon);
-export const LuUserRound = animatedIcon(UserRoundIcon);
-export const LuUserRoundSearch = animatedIcon(UserRoundSearchIcon);
-export const LuUsersRound = animatedIcon(UsersRoundIcon);
-export const LuX = animatedIcon(XIcon);
+export const LuAccessibility = /* @__PURE__ */ animatedIcon(AccessibilityIcon);
+export const LuArrowUpDown = /* @__PURE__ */ staticIcon(ArrowUpDown);
+export const LuBookOpen = /* @__PURE__ */ animatedIcon(BookOpenIcon);
+export const LuBriefcaseBusiness =
+  /* @__PURE__ */ staticIcon(BriefcaseBusiness);
+export const LuCalendarClock = /* @__PURE__ */ animatedIcon(CalendarIcon);
+export const LuCalendarDays = /* @__PURE__ */ staticIcon(CalendarDays);
+export const LuChartNoAxesCombined = /* @__PURE__ */ animatedIcon(
+  ChartNoAxesCombinedIcon,
+);
+export const LuCheck = /* @__PURE__ */ animatedIcon(CheckIcon);
+export const LuChevronDown = /* @__PURE__ */ animatedIcon(ChevronDownIcon);
+export const LuChevronUp = /* @__PURE__ */ staticIcon(ChevronUp);
+export const LuCopy = /* @__PURE__ */ staticIcon(Copy);
+export const LuChevronRight = /* @__PURE__ */ animatedIcon(ChevronRightIcon);
+export const LuCircleAlert = /* @__PURE__ */ animatedIcon(TriangleAlertIcon);
+export const LuCircleCheck = /* @__PURE__ */ animatedIcon(CircleCheckIcon);
+export const LuCircleHelp = /* @__PURE__ */ staticIcon(CircleHelp);
+export const LuClock3 = /* @__PURE__ */ staticIcon(Clock3);
+export const LuCloudUpload = /* @__PURE__ */ animatedIcon(UploadIcon);
+export const LuDownload = /* @__PURE__ */ animatedIcon(DownloadIcon);
+export const LuEllipsis = /* @__PURE__ */ animatedIcon(EllipsisIcon);
+export const LuEllipsisVertical =
+  /* @__PURE__ */ animatedIcon(EllipsisVerticalIcon);
+export const LuExternalLink = /* @__PURE__ */ animatedIcon(ExternalLinkIcon);
+export const LuEye = /* @__PURE__ */ animatedIcon(EyeIcon);
+export const LuFilePenLine = /* @__PURE__ */ staticIcon(FilePenLine);
+export const LuFileSpreadsheet = /* @__PURE__ */ animatedIcon(FileTextIcon);
+export const LuFileText = /* @__PURE__ */ animatedIcon(FileTextIcon);
+export const LuFileType2 = /* @__PURE__ */ staticIcon(FileType2);
+export const LuFilterX = /* @__PURE__ */ animatedIcon(FilterIcon);
+export const LuFolder = /* @__PURE__ */ animatedIcon(FolderIcon);
+export const LuFolderOpen = /* @__PURE__ */ animatedIcon(FolderOpenIcon);
+export const LuGraduationCap = /* @__PURE__ */ staticIcon(GraduationCap);
+export const LuHistory = /* @__PURE__ */ staticIcon(History);
+export const LuHouse = /* @__PURE__ */ animatedIcon(HouseIcon);
+export const LuImage = /* @__PURE__ */ animatedIcon(ImageIcon);
+export const LuInfo = /* @__PURE__ */ animatedIcon(InfoIcon);
+export const LuLock = /* @__PURE__ */ animatedIcon(LockIcon);
+export const LuMail = /* @__PURE__ */ animatedIcon(MailIcon);
+export const LuMinus = /* @__PURE__ */ animatedIcon(MinusIcon);
+export const LuMonitor = /* @__PURE__ */ animatedIcon(LaptopIcon);
+export const LuMoon = /* @__PURE__ */ animatedIcon(MoonIcon);
+export const LuPanelLeftClose = /* @__PURE__ */ animatedIcon(ChevronsLeftIcon);
+export const LuPanelLeftOpen = /* @__PURE__ */ animatedIcon(ChevronsRightIcon);
+export const LuPalette = /* @__PURE__ */ staticIcon(Palette);
+export const LuPencil = /* @__PURE__ */ animatedIcon(PencilIcon);
+export const LuPlay = /* @__PURE__ */ animatedIcon(PlayIcon);
+export const LuPlus = /* @__PURE__ */ animatedIcon(PlusIcon);
+export const LuRefreshCw = /* @__PURE__ */ animatedIcon(RefreshCwIcon);
+export const LuSearch = /* @__PURE__ */ animatedIcon(SearchIcon);
+export const LuSettings2 = /* @__PURE__ */ animatedIcon(SettingsIcon);
+export const LuShieldCheck = /* @__PURE__ */ animatedIcon(ShieldCheckIcon);
+export const LuSun = /* @__PURE__ */ animatedIcon(SunIcon);
+export const LuTrash2 = /* @__PURE__ */ animatedIcon(Trash2Icon);
+export const LuUpload = /* @__PURE__ */ animatedIcon(UploadIcon);
+export const LuUserRound = /* @__PURE__ */ animatedIcon(UserRoundIcon);
+export const LuUserRoundSearch =
+  /* @__PURE__ */ animatedIcon(UserRoundSearchIcon);
+export const LuUsersRound = /* @__PURE__ */ animatedIcon(UsersRoundIcon);
+export const LuX = /* @__PURE__ */ animatedIcon(XIcon);

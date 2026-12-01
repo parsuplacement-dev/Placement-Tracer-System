@@ -1,13 +1,13 @@
-import { drive } from "./client";
+import { drive } from "./client.ts";
 import { Readable } from "stream";
 import {
   deleteDriveIndexItem,
   updateIndexedDriveItem,
   upsertDriveIndexItems,
-} from "@/lib/repositories/google-drive-items.repository";
-import { DRIVE_FOLDER_MIME_TYPE, getDriveRootId } from "./browser";
-import { validateUpload } from "@/lib/security/uploads";
-import { EXTERNAL_TIMEOUTS } from "@/lib/server/timeouts";
+} from "../repositories/google-drive-items.repository.ts";
+import { DRIVE_FOLDER_MIME_TYPE, getDriveRootId } from "./browser.ts";
+import { validateUpload, type UploadableFile } from "../security/uploads.ts";
+import { EXTERNAL_TIMEOUTS } from "../server/timeouts.ts";
 
 export interface UploadedDriveFile {
   filename: string;
@@ -25,7 +25,7 @@ export function sanitizeFilename(name: string) {
 }
 
 export async function uploadFileToDrive(
-  file: File,
+  file: UploadableFile,
   folderId: string,
   scope: "document" | "admin" = "document",
 ): Promise<UploadedDriveFile> {

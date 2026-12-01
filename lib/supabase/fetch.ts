@@ -1,5 +1,5 @@
-import { fetchWithTimeout } from "@/lib/server/timeouts";
-import { isFutureIssuedJwtError } from "./errors";
+import { fetchWithTimeout } from "../server/timeouts.ts";
+import { isFutureIssuedJwtError } from "./errors.ts";
 
 const CLOCK_SKEW_RETRY_DELAYS_MS = [750, 1_500] as const;
 
@@ -18,7 +18,7 @@ function wait(milliseconds: number) {
 }
 
 export async function fetchSupabase(
-  input: RequestInfo | URL,
+  input: Parameters<typeof fetch>[0],
   init?: RequestInit,
 ) {
   for (let attempt = 0; ; attempt += 1) {

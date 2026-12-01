@@ -5,10 +5,10 @@ import {
   listIndexedDriveFolder,
   requireIndexedDriveBrowserItem,
   searchIndexedDriveItems,
-} from "@/lib/repositories/google-drive-items.repository";
+} from "../repositories/google-drive-items.repository.ts";
 
-import { drive } from "./client";
-import { EXTERNAL_TIMEOUTS } from "@/lib/server/timeouts";
+import { drive } from "./client.ts";
+import { EXTERNAL_TIMEOUTS } from "../server/timeouts.ts";
 
 export const DRIVE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder";
 

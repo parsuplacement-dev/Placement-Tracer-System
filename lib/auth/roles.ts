@@ -1,4 +1,4 @@
-import type { AuthUser } from "./types";
+import type { AuthUser } from "./types.ts";
 import { type Role, ROLES } from "../../types/roles.ts";
 import {
   isValidOrganizationGrant,

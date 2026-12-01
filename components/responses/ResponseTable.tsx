@@ -23,7 +23,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { useRouter } from "next/navigation";
 import { PROGRAMS } from "@/lib/programs/catalog";
 import {
   SortableTableHead,
@@ -96,7 +95,6 @@ export default function ResponseTable({
   >(null);
 
   const { showToast } = useToast();
-  const router = useRouter();
 
   const itemsPerPage = 10;
 
@@ -245,7 +243,7 @@ export default function ResponseTable({
         type: "success",
       });
 
-      router.refresh();
+      setReloadKey((current) => current + 1);
     } catch (error: unknown) {
       showToast({
         message:

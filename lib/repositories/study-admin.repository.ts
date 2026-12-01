@@ -1,9 +1,9 @@
-import { supabase } from "@/lib/supabase/server";
-import {
+import { supabase } from "../supabase/server.ts";
+import type {
   PublishedFormVersion,
   StudyPeriodStatus,
   StudyPeriodSummary,
-} from "@/types";
+} from "../../types/forms.ts";
 
 interface StudyRow {
   id: string;

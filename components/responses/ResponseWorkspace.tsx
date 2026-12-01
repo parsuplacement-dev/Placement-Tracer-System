@@ -14,7 +14,6 @@ import {
   SurveyDocumentType,
 } from "@/types";
 import { LuPlus, LuTrash2 } from "@/components/ui/icons";
-import { useRouter } from "next/navigation";
 import FormModal from "@/components/ui/FormModal";
 import Modal from "@/components/ui/Modal";
 import ConfirmationDialog from "@/components/ui/ConfirmationDialog";
@@ -69,7 +68,6 @@ export default function ResponseWorkspace({
   const updatedAtRef = useRef(updatedAt);
   const refreshAfterModalExitRef = useRef(false);
   const { showToast } = useToast();
-  const router = useRouter();
 
   const handleSuccess = () => {
     refreshAfterModalExitRef.current = true;
@@ -79,7 +77,7 @@ export default function ResponseWorkspace({
   function handleModalExitComplete() {
     if (!refreshAfterModalExitRef.current) return;
     refreshAfterModalExitRef.current = false;
-    router.refresh();
+    window.location.reload();
   }
 
   const rememberLatestSurvey = useCallback((nextSurvey: Survey) => {

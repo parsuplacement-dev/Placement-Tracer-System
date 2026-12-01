@@ -1,10 +1,10 @@
-import { deleteResponseDriveData } from "@/lib/google-drive/response-cleanup";
+import { deleteResponseDriveData } from "../google-drive/response-cleanup.ts";
 import {
   claimFormResponseDeletion,
   deleteFormResponse,
   listDraftResponsesOwnedByAccount,
   markFormResponseDeletionFailed,
-} from "@/lib/repositories/form-responses.repository";
+} from "../repositories/form-responses.repository.ts";
 
 export async function deleteAccountDraftResponses(accountId: string) {
   const drafts = await listDraftResponsesOwnedByAccount(accountId);

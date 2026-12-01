@@ -1,16 +1,19 @@
-import type { AuthUser } from "@/lib/auth";
-import { supabase } from "@/lib/supabase/server";
+import type { AuthUser } from "../auth/types.ts";
+import { supabase } from "../supabase/server.ts";
 import {
   ROLES,
   type CoordinatorScopeGrant,
   type CoordinatorScopeType,
   type Role,
-} from "@/types";
-import { EXTERNAL_TIMEOUTS, withExternalTimeout } from "@/lib/server/timeouts";
+} from "../../types/roles.ts";
+import {
+  EXTERNAL_TIMEOUTS,
+  withExternalTimeout,
+} from "../server/timeouts.ts";
 import {
   ACCOUNT_SORT_COLUMNS,
   type parseAccountQuery,
-} from "@/lib/admin/account-query";
+} from "../admin/account-query.ts";
 
 interface AccountRow {
   id: string;

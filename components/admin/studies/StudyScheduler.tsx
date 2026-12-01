@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 
 import { useCallback, useState } from "react";
 import { LuLock, LuPlay, LuPlus, LuTrash2 } from "@/components/ui/icons";
-import { useRouter } from "next/navigation";
 
 import { SelectField } from "@/components/forms/SelectField";
 import { fieldStyles as styles } from "@/components/forms/graduate-tracer/shared";
@@ -60,7 +59,6 @@ export default function StudyScheduler({
   initialData: StudiesPayload;
 }) {
   const { showToast } = useToast();
-  const router = useRouter();
   const [data, setData] = useState<StudiesPayload>(initialData);
   const [saving, setSaving] = useState(false);
   const [changingStudyId, setChangingStudyId] = useState<string | null>(null);
@@ -136,7 +134,6 @@ export default function StudyScheduler({
       });
       setShowForm(false);
       await loadStudies();
-      router.refresh();
     } catch (error) {
       showToast({
         message:
@@ -178,7 +175,6 @@ export default function StudyScheduler({
         type: "success",
       });
       await loadStudies();
-      router.refresh();
     } catch (error) {
       showToast({
         message:
@@ -212,7 +208,6 @@ export default function StudyScheduler({
       setDeleteConfirmationCode("");
       setMoveFilesToAdmin(false);
       showToast({ message: "Study deleted.", type: "success" });
-      router.refresh();
     } catch (error) {
       showToast({
         message:

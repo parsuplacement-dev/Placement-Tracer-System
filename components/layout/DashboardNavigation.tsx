@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useTransition, type MouseEvent } from "react";
-import { usePathname, useRouter } from "next/navigation";
 import {
   LuPanelLeftClose,
   LuPanelLeftOpen,
@@ -23,17 +22,19 @@ import { IconLink as Link } from "@/components/ui/icon-link";
 
 interface DashboardNavigationProps {
   role: Role;
+  pathname: string;
+  onNavigate: (href: string) => void;
 }
 
 export default function DashboardNavigation({
   role,
+  pathname,
+  onNavigate,
 }: DashboardNavigationProps) {
   const [isOpen, setIsOpen] = useState(true);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [isNavigationPending, startNavigation] = useTransition();
-  const pathname = usePathname();
-  const router = useRouter();
 
   useEffect(() => {
     const mediumViewport = window.matchMedia("(min-width: 48rem)");
@@ -63,13 +64,7 @@ export default function DashboardNavigation({
 
     event.preventDefault();
     setPendingHref(href);
-    startNavigation(() => {
-      if (href === pathname) {
-        router.refresh();
-      } else {
-        router.push(href);
-      }
-    });
+    startNavigation(() => onNavigate(href));
   }
 
   const adminNavItems = [
@@ -222,7 +217,6 @@ export default function DashboardNavigation({
                     key={item.href}
                     data-nav-control
                     href={item.href}
-                    prefetch={false}
                     title={isOpen ? undefined : item.label}
                     aria-label={item.label}
                     onClick={(event) => markNavigationPending(event, item.href)}
@@ -264,7 +258,6 @@ export default function DashboardNavigation({
                 key={item.href}
                 data-nav-control
                 href={item.href}
-                prefetch={false}
                 onClick={(event) => markNavigationPending(event, item.href)}
                 title={isOpen ? undefined : item.label}
                 aria-label={item.label}
@@ -341,7 +334,6 @@ export default function DashboardNavigation({
                 key={item.href}
                 data-nav-control
                 href={item.href}
-                prefetch={false}
                 onClick={(event) => markNavigationPending(event, item.href)}
                 className={`${buttonVariants({
                   variant: "plain",
@@ -417,7 +409,6 @@ export default function DashboardNavigation({
                 key={item.href}
                 data-nav-control
                 href={item.href}
-                prefetch={false}
                 onClick={(event) => {
                   setShowMoreMenu(false);
                   markNavigationPending(event, item.href);

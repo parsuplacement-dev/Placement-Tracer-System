@@ -1,4 +1,4 @@
-import { Survey } from "@/types";
+import type { Survey } from "../../types/survey.ts";
 
 export const defaultSurvey: Survey = {
   id: "",
