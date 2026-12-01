@@ -39,7 +39,7 @@ offline. The legacy Next.js app remains available as a rollback/reference app.
 | Charts and motion | Recharts, Motion, AnimateIcons/Lucide mapping                                 |
 | Tests             | Node's built-in test runner                                                   |
 
-Use Node.js **22.12 or newer**. This supports the current Vite toolchain and the Node.js type-stripping test/dev scripts. Use the lockfile and `npm ci` for reproducible installs.
+Use Node.js **24.x**, matching the Vercel-supported runtime. This supports the current Vite toolchain and the Node.js type-stripping test/dev scripts. Use the lockfile and `npm ci` for reproducible installs.
 
 ## Architecture
 
@@ -51,12 +51,12 @@ Vite + React browser app (port 5173)
        -> lib/forms + lib/google-drive -> Google Drive
 
 Vercel:
-one Fastify function (server.ts)
+one Fastify function (server.js)
   -> /api routes + built Vite SPA assets and deep-link fallback
        -> Supabase Auth/PostgreSQL and Google Drive
 ```
 
-The Vite SPA contains all 16 discovered UI destinations, and Fastify implements the 54 effective HTTP methods found across the legacy API route inventory. The SPA does not hand unported requests to Next.js. The root `server.ts` entry is the Vercel Fastify function: it serves the API, built `dist/` assets, and the client-side route fallback from one origin. `npm run dev` starts the local Fastify API and Vite dev server; `npm run dev:legacy` starts the temporary Next.js reference app separately.
+The Vite SPA contains all 16 discovered UI destinations, and Fastify implements the 54 effective HTTP methods found across the legacy API route inventory. The SPA does not hand unported requests to Next.js. The root `server.js` entry is the Vercel Fastify function: it serves the API, built `dist/` assets, and the client-side route fallback from one origin. `npm run build` compiles the backend TypeScript into `server-build/` so the Vercel function can load the runtime modules. `npm run dev` starts the local Fastify API and Vite dev server; `npm run dev:legacy` starts the temporary Next.js reference app separately.
 
 Fastify is the authorization boundary for the Vite application. Client session checks control presentation only; protected API operations verify identity, role, and organizational scope server-side. `proxy.ts` and the Next.js `app` directory are retained only for legacy rollback/reference.
 
@@ -231,7 +231,7 @@ npm audit --omit=dev
 
 The Vercel deployment target is one Fastify function serving the API and Vite SPA from the same origin. `vercel.json` explicitly selects Fastify (overriding the legacy Next.js framework detection) and runs `npm run build`. Fastify source lives under `backend/`; do not place implementation modules in the root `api/` directory, which Vercel treats as individual serverless functions. The Fastify static plugin serves hashed build assets with long-lived cache headers, while HTML remains revalidatable. No API rewrites or separate frontend/API origin are required.
 
-1. Set the Vercel Node.js runtime to 22.x and configure the required environment variables from the table above in the correct Vercel environments.
+1. Keep the Vercel Node.js runtime on 24.x and configure the required environment variables from the table above in the correct Vercel environments.
 2. Set `PUBLIC_APP_URL` to the canonical production origin. For previews, leave it unset so the API uses `VERCEL_URL`, or set a preview-specific origin.
 3. Add any custom domain origins to `CORS_ORIGINS`; Vercel deployment and production URLs are allowed automatically. Same-origin API calls do not require a separate API domain.
 4. In Supabase Auth URL Configuration, allow the production and intended preview URLs ending in `/api/auth/google/callback`.

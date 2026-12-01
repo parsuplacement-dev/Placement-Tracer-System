@@ -11,7 +11,7 @@ Practical guidelines for developers working on the Placement Tracer System.
 
 ### Prerequisites
 
-- **Node.js:** 22.12 or newer (verify with `node --version`)
+- **Node.js:** 24.x (verify with `node --version`)
 - **npm:** Latest version (verify with `npm --version`)
 - **Git:** For version control
 - **VS Code:** Recommended IDE with TypeScript support

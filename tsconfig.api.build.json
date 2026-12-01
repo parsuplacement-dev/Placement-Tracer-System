@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.api.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "server-build",
+    "rewriteRelativeImportExtensions": true,
+    "incremental": false
+  },
+  "include": ["backend/**/*.ts"]
+}

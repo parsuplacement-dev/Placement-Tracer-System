@@ -26,7 +26,7 @@ Before implementation, inventory every route, middleware/proxy behavior, server-
 
 - `src/main.tsx` and `src/`: Vite-served React SPA, client-side routes, layouts, and browser-only providers. No Next.js runtime, React Server Components, or server rendering.
 - `backend/`: Fastify route plugins and the shared SPA-serving helper. Keep these out of Vercel's reserved root `api/` directory, which turns files there into individual functions.
-- `server.ts`: Vercel Fastify entrypoint, serving the API and built Vite assets from one same-origin function.
+- `server.js`: Vercel Fastify entrypoint, serving the API and built Vite assets from one same-origin function. `npm run build` emits its backend modules as JavaScript under the ignored `server-build/` directory so Vercel can package them with the function.
 - Shared domain modules should be framework-independent. Remove Next-only imports such as `next/headers`, `next/navigation`, `NextRequest`, and `NextResponse` as each slice is ported.
 - Fastify route schemas validate request data and responses; authentication and authorization remain on the API server.
 - Supabase service credentials, Google OAuth secrets, Drive access, exports, and privileged operations stay exclusively in the API process.
@@ -42,7 +42,7 @@ Use a client router (for example, React Router) and define typed API contracts b
 
 ## Current migration status
 
-The Next.js baseline has been published as `origin/nextjs-backup`. On `main`, Vite is the frontend build target and Fastify has equivalents for all 43 discovered Next.js API route files and their 54 effective HTTP method declarations. All 16 discovered UI pages now have Vite/React routes; the SPA no longer forwards unported routes to Next.js. A Vercel `server.ts` entry serves the built SPA, client-side deep links, and Fastify API from one function. Local tests cover SPA fallback, static caching, security headers, Vite service-worker behavior, and Vercel deployment-origin handling; an actual Vercel preview has not yet been validated.
+The Next.js baseline has been published as `origin/nextjs-backup`. On `main`, Vite is the frontend build target and Fastify has equivalents for all 43 discovered Next.js API route files and their 54 effective HTTP method declarations. All 16 discovered UI pages now have Vite/React routes; the SPA no longer forwards unported routes to Next.js. A Vercel `server.js` entry serves the built SPA, client-side deep links, and Fastify API from one function; its TypeScript backend modules are emitted to JavaScript during the build. Local tests cover SPA fallback, static caching, security headers, Vite service-worker behavior, and Vercel deployment-origin handling; verify the deployment bundle and preview after changes.
 
 Vite renders client-side only: async Next.js server pages and layouts are not part of the Vite runtime, and page data is requested from Fastify so database access and secrets remain server-side. No `use server` directives or Server Actions were found. The legacy Next.js app remains available as a reference and rollback path; its SSR code is not used by Vite. The Vercel entry packages `dist/` with the Fastify function so the API and SPA remain same-origin. This is not yet a verified production cutover: live Supabase and Google Drive workflows, preview deployment behavior, and role-scoped acceptance remain gates. Keep Next.js and its deployment available until those checks pass. Use `npm run dev:legacy` for temporary comparison, `npm run dev:api` for the local API, and `npm run dev` for Vite plus Fastify.
 
@@ -72,7 +72,7 @@ Do not remove packages based only on package names or an incomplete text search.
 
 ## Vercel deployment notes
 
-- `vercel.json` explicitly selects the Fastify preset rather than allowing the retained Next.js config to determine the framework. Vercel detects the root `server.ts` and routes the deployment through one Fastify function. Keep Fastify source under `backend/`, not the reserved root `api/` directory. The Vite build creates `dist/`; confirm the Fastify deployment includes those assets.
+- `vercel.json` explicitly selects the Fastify preset rather than allowing the retained Next.js config to determine the framework. Vercel detects the root `server.js` and routes the deployment through one Fastify function. Keep Fastify source under `backend/`, not the reserved root `api/` directory. The build emits JavaScript modules under `server-build/`; confirm the Vercel function bundle includes those modules and the Vite assets in `dist/`.
 - The Fastify static plugin serves the generated assets and returns `index.html` for HTML deep links, while unknown `/api` requests remain API 404s.
 - Fastify Helmet carries over the legacy CSP and browser security headers; the service worker receives no-store/revalidation and root-scope headers.
 - `VERCEL_URL` and `VERCEL_PROJECT_PRODUCTION_URL` are included in the origin allow-list. Set `PUBLIC_APP_URL` for the canonical production origin; for previews, leave it unset or set a preview-specific value. Add custom origins to `CORS_ORIGINS`.

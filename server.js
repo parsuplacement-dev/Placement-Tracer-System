@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
 import Fastify from "fastify";
-import { registerApi } from "./backend/app.ts";
-import { registerSpa } from "./backend/serve-spa.ts";
+import { registerApi } from "./server-build/backend/app.js";
+import { registerSpa } from "./server-build/backend/serve-spa.js";
 
 const port = Number(process.env.PORT ?? process.env.API_PORT ?? 3000);
 

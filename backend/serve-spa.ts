@@ -11,17 +11,16 @@ export async function registerSpa(app: FastifyInstance, distRoot: string) {
   await app.register(fastifyStatic, {
     root: distRoot,
     prefix: "/",
-    maxAge: 0,
+    cacheControl: false,
     setHeaders(reply, filePath) {
       const relativePath = relative(distRoot, filePath);
       if (relativePath === "sw.js") {
-        reply
-          .header("Cache-Control", "no-cache, no-store, must-revalidate")
-          .header("Service-Worker-Allowed", "/");
+        reply.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        reply.setHeader("Service-Worker-Allowed", "/");
         return;
       }
       const isBuiltAsset = relativePath.startsWith(`assets${sep}`);
-      reply.header(
+      reply.setHeader(
         "Cache-Control",
         isBuiltAsset ? "public, max-age=31536000, immutable" : "no-cache",
       );

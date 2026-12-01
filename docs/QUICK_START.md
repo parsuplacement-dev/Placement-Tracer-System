@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- Node.js 22.12 or newer
+- Node.js 24.x
 - npm
 - Supabase project credentials for authenticated workflows
 - Google Drive OAuth credentials for Drive workflows
