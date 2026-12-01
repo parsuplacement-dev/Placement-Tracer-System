@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { buildApi } from "../backend/app.ts";
+import { buildApi } from "../server-build/backend/app.js";
 
 const app = buildApi();
 

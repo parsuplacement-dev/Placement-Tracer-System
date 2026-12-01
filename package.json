@@ -11,6 +11,7 @@
     "dev:frontend": "vite",
     "dev:api": "node --experimental-strip-types --watch backend/server.ts",
     "build": "vite build && npm run build:api-runtime",
+    "build:vercel": "vite build && npm run build:api-runtime",
     "build:api-runtime": "tsc -p tsconfig.api.build.json",
     "typecheck:vite": "tsc -p tsconfig.vite.json",
     "typecheck:api": "tsc -p tsconfig.api.json",

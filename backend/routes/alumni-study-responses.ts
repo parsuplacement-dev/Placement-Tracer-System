@@ -94,14 +94,19 @@ async function saveStudyResponse(request: FastifyRequest, reply: FastifyReply) {
         message: "A valid answers object and response status are required.",
       });
     }
+    const rawExpectedUpdatedAt = body.expectedUpdatedAt;
     if (
-      body.expectedUpdatedAt !== undefined &&
-      typeof body.expectedUpdatedAt !== "string"
+      rawExpectedUpdatedAt !== undefined &&
+      typeof rawExpectedUpdatedAt !== "string"
     ) {
       return reply
         .code(400)
         .send({ success: false, message: "The response version is invalid." });
     }
+    const expectedUpdatedAt =
+      typeof rawExpectedUpdatedAt === "string"
+        ? rawExpectedUpdatedAt
+        : undefined;
 
     const allowedKeys = new Set(
       context.definition.sections.flatMap((section) => section.fieldKeys),
@@ -132,7 +137,7 @@ async function saveStudyResponse(request: FastifyRequest, reply: FastifyReply) {
       userId: user.id,
       status: body.status,
       answers: body.answers,
-      expectedUpdatedAt: body.expectedUpdatedAt,
+      expectedUpdatedAt,
     });
     if (saved.shouldOrganize) {
       void organizeResponseDriveFolder(admin, saved.response).catch((error) => {
