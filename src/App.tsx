@@ -6,58 +6,56 @@ import {
   Route,
   Routes,
 } from "react-router-dom";
-import { MotionPreferenceProvider } from "@/components/settings/MotionPreferenceProvider";
-import { PwaProvider } from "@/components/pwa/PwaProvider";
-import ThemeToggle from "@/components/ui/ThemeToggle";
-import { ToastProvider } from "@/components/ui/Toast";
-import AppErrorBoundary from "@/src/components/AppErrorBoundary";
-import { AuthProvider, RequireUser, useAuth } from "@/src/auth/AuthProvider";
-import NotFoundPage from "@/src/screens/NotFoundPage";
-import SurveyRedirect from "@/src/screens/SurveyRedirect";
-import UnauthorizedPage from "@/src/screens/UnauthorizedPage";
-import { needsSignupName } from "@/lib/auth/signup-name";
-import { ROLES, type Role } from "@/types";
+import { MotionPreferenceProvider } from "./components/settings/MotionPreferenceProvider";
+import { PwaProvider } from "./components/pwa/PwaProvider";
+import RouteLoadingState from "./components/ui/RouteLoadingState";
+import ThemeToggle from "./components/ui/ThemeToggle";
+import { ToastProvider } from "./components/ui/Toast";
+import AppErrorBoundary from "./components/AppErrorBoundary";
+import RateLimitNavigation from "./components/RateLimitNavigation";
+import { AuthProvider, RequireUser, useAuth } from "./auth/AuthProvider";
+import NotFoundPage from "./screens/NotFoundPage";
+import RateLimitedPage from "./screens/RateLimitedPage";
+import SessionServiceUnavailablePage from "./screens/SessionServiceUnavailablePage";
+import SurveyRedirect from "./screens/SurveyRedirect";
+import UnauthorizedPage from "./screens/UnauthorizedPage";
+import { needsSignupName } from "../lib/auth/signup-name";
+import { ROLES, type Role } from "../types";
 
 const DriveFileBrowser = lazy(
-  () => import("@/components/admin/files/DriveFileBrowser"),
+  () => import("./components/admin/files/DriveFileBrowser"),
 );
-const DashboardShell = lazy(() => import("@/src/layout/DashboardShell"));
+const DashboardShell = lazy(() => import("./layout/DashboardShell"));
 const AccountsWorkspace = lazy(
-  () => import("@/components/admin/accounts/AccountsWorkspace"),
+  () => import("./components/admin/accounts/AccountsWorkspace"),
 );
 const AlumniResponsesClient = lazy(
-  () => import("@/components/responses/AlumniResponsesClient"),
+  () => import("./components/responses/AlumniResponsesClient"),
 );
-const AdminDashboardPage = lazy(
-  () => import("@/src/screens/AdminDashboardPage"),
-);
-const AdminResponsesPage = lazy(
-  () => import("@/src/screens/AdminResponsesPage"),
-);
+const AdminDashboardPage = lazy(() => import("./screens/AdminDashboardPage"));
+const AdminResponsesPage = lazy(() => import("./screens/AdminResponsesPage"));
 const AdminManualResponsePage = lazy(
-  () => import("@/src/screens/AdminManualResponsePage"),
+  () => import("./screens/AdminManualResponsePage"),
 );
 const AdminResponseDetailsPage = lazy(
-  () => import("@/src/screens/AdminResponseDetailsPage"),
+  () => import("./screens/AdminResponseDetailsPage"),
 );
-const AdminStudiesPage = lazy(() => import("@/src/screens/AdminStudiesPage"));
-const AlumniDashboardPage = lazy(
-  () => import("@/src/screens/AlumniDashboardPage"),
-);
+const AdminStudiesPage = lazy(() => import("./screens/AdminStudiesPage"));
+const AlumniDashboardPage = lazy(() => import("./screens/AlumniDashboardPage"));
 const SettingsPageLazy = lazy(
-  () => import("@/components/settings/SettingsPage"),
+  () => import("./components/settings/SettingsPage"),
 );
-const SignInPage = lazy(() => import("@/src/screens/SignInPage"));
-const SignUpPage = lazy(() => import("@/src/screens/SignUpPage"));
+const SignInPage = lazy(() => import("./screens/SignInPage"));
+const SignUpPage = lazy(() => import("./screens/SignUpPage"));
 
 function HomeRoute() {
   const { status, user } = useAuth();
 
-  if (status === "loading") return <p role="status">Checking your session…</p>;
+  if (status === "loading") {
+    return <RouteLoadingState message="Checking your session…" />;
+  }
   if (status === "error") {
-    return (
-      <p role="alert">The session service is unavailable. Try again later.</p>
-    );
+    return <SessionServiceUnavailablePage />;
   }
   if (!user) return <Navigate to="/signin" replace />;
   if (needsSignupName(user)) return <Navigate to="/signup" replace />;
@@ -114,12 +112,15 @@ function AdminAccountsRoute() {
 export default function App() {
   return (
     <BrowserRouter>
+      <RateLimitNavigation />
       <AuthProvider>
         <PwaProvider>
           <ToastProvider>
             <MotionPreferenceProvider>
               <AppErrorBoundary>
-                <Suspense fallback={<p role="status">Loading page…</p>}>
+                <Suspense
+                  fallback={<RouteLoadingState />}
+                >
                   <Routes>
                     <Route path="/" element={<HomeRoute />} />
                     <Route
@@ -142,6 +143,7 @@ export default function App() {
                       path="/unauthorized"
                       element={<UnauthorizedPage />}
                     />
+                    <Route path="/rate-limited" element={<RateLimitedPage />} />
 
                     <Route
                       element={

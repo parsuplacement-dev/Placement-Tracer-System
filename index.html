@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#f8fafc" />
     <meta
       name="description"
-      content="Tracer System by the ParSU Placement Unit (Demo)"
+      content="Placement Tracer System by the Partido State University Placement Unit"
     />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="ParSU Tracer" />
@@ -19,7 +19,7 @@
     />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Placement Tracer System (Demo)</title>
+    <title>Placement Tracer System</title>
     <script>
       try {
         const savedTheme = localStorage.getItem("tracer-theme");
@@ -32,18 +32,11 @@
         document.documentElement.style.colorScheme = isDark ? "dark" : "light";
         document
           .querySelector('meta[name="theme-color"]')
-          ?.setAttribute("content", isDark ? "#020617" : "#f8fafc");
+          ?.setAttribute("content", isDark ? "#111315" : "#f8fafc");
         document.documentElement.classList.toggle(
           "reduce-motion",
           localStorage.getItem("tracer-reduce-motion") === "true",
         );
-        const savedColorTheme = localStorage.getItem("tracer-color-theme");
-        document.documentElement.dataset.colorTheme =
-          savedColorTheme === "monotone"
-            ? "gray"
-            : ["green", "purple", "gray"].includes(savedColorTheme ?? "")
-              ? savedColorTheme
-              : "blue";
       } catch {
         // Preferences are applied by their React providers after startup.
       }

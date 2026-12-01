@@ -2,7 +2,7 @@ import {
   deleteFormResponseDocument,
   getFormResponseDocumentByDriveFileId,
   listStagedFormResponseDocumentsOlderThan,
-} from "@/lib/repositories/form-responses.repository";
+} from "../repositories/form-responses.repository";
 
 import { deleteDriveFile, listStaleStagedDriveFileIds } from "./files";
 

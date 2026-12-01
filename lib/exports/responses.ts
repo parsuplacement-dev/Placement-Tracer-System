@@ -1,9 +1,9 @@
 import { stringify } from "csv-stringify/sync";
 
-import { listAdminResponseSummaries } from "@/lib/repositories/admin-responses.repository";
-import { listFormResponsesByIds } from "@/lib/repositories/form-responses.repository";
-import { AdminResponseFilters } from "@/types";
-import { spreadsheetSafeRecord } from "@/lib/security/csv";
+import { listAdminResponseSummaries } from "../repositories/admin-responses.repository";
+import { listFormResponsesByIds } from "../repositories/form-responses.repository";
+import { AdminResponseFilters } from "../../types";
+import { spreadsheetSafeRecord } from "../security/csv";
 
 function formatDate(value: string | null) {
   return value

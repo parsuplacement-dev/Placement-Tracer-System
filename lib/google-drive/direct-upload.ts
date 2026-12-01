@@ -2,7 +2,7 @@ import "server-only";
 
 import { drive, googleDriveOAuthClient } from "./client";
 import { sanitizeFilename } from "./files";
-import { fetchWithTimeout, EXTERNAL_TIMEOUTS } from "@/lib/server/timeouts";
+import { fetchWithTimeout, EXTERNAL_TIMEOUTS } from "../server/timeouts";
 
 const SESSION_LIFETIME_MS = 60 * 60 * 1000;
 

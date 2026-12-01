@@ -1,10 +1,10 @@
-import { supabase } from "@/lib/supabase/server";
+import { supabase } from "../supabase/server";
 import {
   FormDefinition,
   StudyContext,
   StudyPeriod,
   StudyPeriodStatus,
-} from "@/types";
+} from "../../types";
 
 interface StudyPeriodRow {
   id: string;

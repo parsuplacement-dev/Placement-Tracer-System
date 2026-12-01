@@ -1,6 +1,6 @@
 import graduateTracerV1Json from "./definitions/graduate-tracer.v1.json";
 
-import { FormDefinition, FormOption } from "@/types";
+import { FormDefinition, FormOption } from "../../types";
 
 export const graduateTracerV1 = graduateTracerV1Json as FormDefinition;
 

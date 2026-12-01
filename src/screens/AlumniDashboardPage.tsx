@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { IconLink as Link } from "@/components/ui/icon-link";
-import { buttonVariants } from "@/components/ui/button-variants";
-import ErrorState from "@/components/ui/ErrorState";
+import { IconLink as Link } from "../components/ui/icon-link";
+import { buttonVariants } from "../components/ui/button-variants";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
 import {
   LuBriefcaseBusiness,
   LuCalendarDays,
@@ -12,12 +13,12 @@ import {
   LuGraduationCap,
   LuHistory,
   LuShieldCheck,
-} from "@/components/ui/icons";
-import type { SystemIconProps } from "@/components/ui/icons";
+} from "../components/ui/icons";
+import type { SystemIconProps } from "../components/ui/icons";
 import type { ComponentType } from "react";
-import { useAuth } from "@/src/auth/AuthProvider";
-import { friendlyRequestMessage, readApiJson } from "@/lib/api/client-errors";
-import type { FormResponse, StudyContext } from "@/types";
+import { useAuth } from "../auth/AuthProvider";
+import { friendlyRequestMessage, readApiJson } from "../../lib/api/client-errors";
+import type { FormResponse, StudyContext } from "../../types";
 
 interface DashboardPayload {
   context: StudyContext | null;
@@ -80,9 +81,34 @@ export default function AlumniDashboardPage() {
     return () => controller.abort();
   }, [retry]);
 
+  const dashboardHeader = user ? (
+    <header className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+      <div className="absolute -right-20 -top-24 size-72 rounded-full bg-primary/10" />
+      <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div>
+          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+            <LuGraduationCap aria-hidden="true" />
+            Alumni dashboard
+          </div>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Welcome back, {firstName(user.name)}
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+            Keep your graduate information current and help the university
+            understand where life after graduation has taken you.
+          </p>
+        </div>
+        <span className="grid size-24 place-items-center rounded-3xl bg-primary/10 text-primary sm:size-28">
+          <LuBriefcaseBusiness aria-hidden="true" size={45} />
+        </span>
+      </div>
+    </header>
+  ) : null;
+
   if (error) {
     return (
-      <div className="mx-auto flex min-h-[60dvh] w-full max-w-3xl items-center px-5">
+      <div className="space-y-5">
+        {dashboardHeader}
         <ErrorState
           message={error}
           retryLabel="Refresh this section"
@@ -91,7 +117,14 @@ export default function AlumniDashboardPage() {
       </div>
     );
   }
-  if (!payload || !user) return <p role="status">Loading dashboard…</p>;
+  if (!payload || !user) {
+    return (
+      <div className="space-y-6">
+        {dashboardHeader}
+        <LoadingState message="Loading dashboard…" />
+      </div>
+    );
+  }
 
   const { context: openContext, responses } = payload;
   const activeResponse = openContext
@@ -137,27 +170,7 @@ export default function AlumniDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <header className="relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <div className="absolute -right-20 -top-24 size-72 rounded-full bg-primary/10" />
-        <div className="relative grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-              <LuGraduationCap aria-hidden="true" />
-              Alumni dashboard
-            </div>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Welcome back, {firstName(user.name)}
-            </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-              Keep your graduate information current and help the university
-              understand where life after graduation has taken you.
-            </p>
-          </div>
-          <span className="grid size-24 place-items-center rounded-3xl bg-primary/10 text-primary sm:size-28">
-            <LuBriefcaseBusiness aria-hidden="true" size={45} />
-          </span>
-        </div>
-      </header>
+      {dashboardHeader}
 
       <section className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
         <div className="grid lg:grid-cols-[1fr_auto] lg:items-stretch">

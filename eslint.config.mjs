@@ -1,24 +1,14 @@
 import { defineConfig, globalIgnores } from "eslint/config";
-import nextVitals from "eslint-config-next/core-web-vitals";
-import nextTs from "eslint-config-next/typescript";
+import tseslint from "typescript-eslint";
 
 const eslintConfig = defineConfig([
-  ...nextVitals,
-  ...nextTs,
-  {
-    files: ["src/**/*.{ts,tsx}"],
-    rules: {
-      "@next/next/no-html-link-for-pages": "off",
-    },
-  },
-  // Override default ignores of eslint-config-next.
+  ...tseslint.configs.recommended,
   globalIgnores([
-    // Default ignores of eslint-config-next:
-    ".next/**",
-    "out/**",
-    "build/**",
+    "coverage/**",
     "dist/**",
-    "next-env.d.ts",
+    "node_modules/**",
+    "server-build/**",
+    ".vercel/**",
   ]),
 ]);
 

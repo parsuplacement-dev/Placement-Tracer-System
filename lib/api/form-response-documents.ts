@@ -1,4 +1,4 @@
-import { SurveyDocument, SurveyDocumentType } from "@/types";
+import { SurveyDocument, SurveyDocumentType } from "../../types";
 
 export async function uploadFormResponseDocument(
   responseId: string,

@@ -1,8 +1,8 @@
 import "server-only";
 
-import type { AuthUser } from "@/lib/auth";
-import { supabase } from "@/lib/supabase/server";
-import type { SecurityAuditEvent } from "@/types";
+import type { AuthUser } from "../auth";
+import { supabase } from "../supabase/server";
+import type { SecurityAuditEvent } from "../../types";
 
 interface SecurityAuditEventRow {
   id: string;

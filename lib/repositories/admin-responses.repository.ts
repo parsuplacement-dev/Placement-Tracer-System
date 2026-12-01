@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase/server";
+import { supabase } from "../supabase/server";
 import type { AdminResponseSummaryRow } from "./admin-response-summary";
 import {
   listAdminResponseSummaries as listAdminResponseSummariesForClient,

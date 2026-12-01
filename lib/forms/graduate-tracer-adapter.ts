@@ -1,5 +1,5 @@
-import { graduateTracerV1 } from "@/lib/forms/registry";
-import type { Survey } from "@/types";
+import { graduateTracerV1 } from "./registry";
+import type { Survey } from "../../types";
 
 export { formResponseToSurvey } from "./form-response-view";
 

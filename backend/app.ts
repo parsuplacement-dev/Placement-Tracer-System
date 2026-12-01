@@ -128,7 +128,7 @@ export function registerApi(app: FastifyInstance) {
 
     const windowMs = requestClass === "auth" ? 10 * 60_000 : 60_000;
     const maximum =
-      requestClass === "export" ? 10 : requestClass === "auth" ? 30 : 120;
+      requestClass === "export" ? 30 : requestClass === "auth" ? 120 : 300;
     const result = rateLimiter.consume(
       `${rateLimitClient(request)}:${requestClass}`,
       maximum,

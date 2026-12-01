@@ -1,18 +1,17 @@
-"use client";
 
 import { useEffect, useRef, useState } from "react";
 
 import ManualResponseEntry, {
   type ManualResponseDraft,
   type ManualResponseEntryHandle,
-} from "@/src/components/admin/responses/ManualResponseEntry";
-import ConfirmationDialog from "@/components/ui/ConfirmationDialog";
-import FormModal from "@/components/ui/FormModal";
-import LoadingState from "@/components/ui/LoadingState";
-import { ModalNotice } from "@/components/ui/Modal";
-import { useToast } from "@/components/ui/Toast";
-import { friendlyRequestMessage, readApiJson } from "@/lib/api/client-errors";
-import { PublishedFormVersion, StudyPeriod, StudyPeriodSummary } from "@/types";
+} from "./ManualResponseEntry";
+import ConfirmationDialog from "../../ui/ConfirmationDialog";
+import FormModal from "../../ui/FormModal";
+import LoadingState from "../../ui/LoadingState";
+import { ModalNotice } from "../../ui/Modal";
+import { useToast } from "../../ui/Toast";
+import { friendlyRequestMessage, readApiJson } from "../../../../lib/api/client-errors";
+import { PublishedFormVersion, StudyPeriod, StudyPeriodSummary } from "../../../../types";
 
 interface StudiesPayload {
   studies: StudyPeriodSummary[];

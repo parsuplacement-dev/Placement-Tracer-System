@@ -4,12 +4,12 @@ This is the design contract for the Placement Tracer System. It documents the im
 
 The implementation sources of truth are:
 
-- `app/globals.css` for semantic tokens, themes, elevation, focus, control surfaces, and motion overrides.
+- `src/globals.css` for semantic tokens, themes, elevation, focus, control surfaces, and motion overrides.
 - `components/ui` for reusable interactive and presentation primitives.
-- `components/ui/button-variants.ts` for button semantics and sizes.
-- `components/ui/icons.tsx` for application icon mapping and interaction animation.
-- `components/layout/DashboardNavigation.tsx` for desktop/mobile navigation patterns.
-- `components/settings/ColorThemePreference.tsx`, `ThemeToggle.tsx`, and `MotionPreference.tsx` for local display preferences.
+- `src/components/ui/button-variants.ts` for button semantics and sizes.
+- `src/components/ui/icons.tsx` for application icon mapping and interaction animation.
+- `src/components/layout/DashboardNavigation.tsx` for desktop/mobile navigation patterns.
+- `src/components/ui/ThemeToggle.tsx` and `src/components/settings/MotionPreference.tsx` for local display preferences.
 
 If this guide and the implementation disagree, confirm the intended behavior, update the shared primitive or token first, and update this guide in the same change. Do not solve inconsistencies with one-off feature styles.
 
@@ -33,56 +33,43 @@ Feature code should use semantic Tailwind utilities such as `bg-card`, `text-for
 
 | Purpose           | Semantic token      | Default light          | Default dark           |
 | ----------------- | ------------------- | ---------------------- | ---------------------- |
-| Page background   | `background`        | Slate 100              | Slate 950              |
-| Primary surface   | `card`              | White                  | Slate 900              |
-| Secondary surface | `muted` / `surface` | Light slate            | Slate 800              |
-| Primary text      | `foreground`        | Slate 950              | Slate 200              |
-| Secondary text    | `muted-foreground`  | Slate 700              | Slate 400              |
+| Page background   | `background`        | Slate 100              | Neutral gray with a blue undertone |
+| Primary surface   | `card`              | White                  | Neutral gray with a blue undertone |
+| Secondary surface | `muted` / `surface` | Light slate            | Neutral gray with a blue undertone |
+| Primary text      | `foreground`        | Slate 950              | Gray 200               |
+| Secondary text    | `muted-foreground`  | Slate 700              | Gray 400               |
 | Primary action    | `primary`           | Sky 700                | Sky 500                |
 | Primary hover     | `primary-hover`     | Sky 800                | Sky 400                |
 | Focus indicator   | `ring`              | Sky 700                | Sky 500                |
 | Destructive       | `destructive`       | Rose 600               | Rose 400               |
 | Success           | `success`           | Emerald 700            | Emerald 400            |
 | Warning           | `warning`           | Amber 800              | Amber 300              |
-| Data-list hover   | `data-hover`        | Lightest data layer    | Slate 800              |
+| Data-list hover   | `data-hover`        | Lightest data layer    | Neutral gray with a blue undertone |
 | Data-list header  | `data-header`       | Above page/below hover | Above page/below hover |
 | Dimmed backdrop   | `overlay`           | 40% black mix          | 60% black mix          |
 
 Color must never be the only carrier of status. Pair status color with a label, icon, shape, or explanatory text. Do not use success/destructive colors decoratively.
 
-### Color themes
+### Accent and color mode
 
-The device-local color preference changes the accent and supporting undertone ramps without changing layout or behavior.
+Blue is the single accent theme. The light/dark preference is stored at `tracer-theme` as `light`, `dark`, or system behavior; dark surfaces use neutral grays with a subtle blue undertone.
 
-| User-facing theme | Stored value         | Accent ramp | Undertone ramp |
-| ----------------- | -------------------- | ----------- | -------------- |
-| Blue              | default/no attribute | Sky         | Slate          |
-| Green             | `green`              | Emerald     | Olive          |
-| Fuchsia           | `purple`             | Fuchsia     | Mauve          |
-| Gray              | `gray`               | Gray        | Gray           |
-
-The Fuchsia setting intentionally keeps the stored value `purple` for backward compatibility. The preference key is `tracer-color-theme` and the root attribute is `data-color-theme`.
-
-Theme rules:
+Color rules:
 
 - Light primary actions use accent 700, accent 800 on hover, and white text.
 - Dark primary actions use accent 500, accent 400 on hover, and undertone 950 text.
 - Light focus uses accent 700; dark focus uses accent 500.
-- The accent ramp owns actions, focus, active navigation, and recognizable themed hover.
-- The undertone ramp owns page/card/supporting surfaces, neutral text, borders, and elevation tint.
-- Status colors remain semantic and do not change with the selected accent.
-- A theme change must not alter spacing, component structure, copy, validation, or application behavior.
-- Feature components must not branch on the selected palette.
+- Blue owns actions, focus, active navigation, and recognizable interactive accents.
+- Neutral gray surfaces and borders stay subdued in dark mode; blue remains an accent rather than a surface color.
+- Status colors remain semantic and independent of the blue accent.
 
 ### Light and dark mode
 
-Light/dark preference is stored at `tracer-theme` as `light`, `dark`, or system behavior. The root `.dark` class switches semantic values. Theme bootstrap runs before hydration in `app/layout.tsx` to avoid a visible incorrect-theme flash.
+The root `.dark` class switches semantic values. Theme bootstrap runs before hydration in `index.html` to avoid a visible incorrect-theme flash.
 
 Test every new surface in:
 
 - Blue light and dark.
-- Gray light and dark because it has explicit overrides.
-- At least one colored alternative (Green or Fuchsia) in light and dark.
 - Windows high-contrast/forced-colors mode when the control is custom.
 
 ### Typography
@@ -231,7 +218,7 @@ Button rules:
 
 ### Iconography
 
-- Import application icons from `components/ui/icons.tsx`.
+- Import application icons from `src/components/ui/icons.tsx`.
 - Feature components must not import AnimateIcons or Lucide directly unless the icon is an unsupported, intentional static fallback.
 - The Google sign-in mark is a brand asset and is exempt.
 - Chevrons communicate navigation, disclosure, progress, and direction. Avoid arrow glyphs for those established cases.
@@ -369,7 +356,7 @@ Every new page or major feature should be reviewed in these states as applicable
 | Permission | Admin, scoped coordinator, unscoped/denied, alumni/owner, signed out.             |
 | Form       | Pristine, changed, saving, saved, invalid, stale conflict, submitting, submitted. |
 | Lifecycle  | Open, closed, archived, importing, organizing, deleting, failed/retryable.        |
-| Theme      | Light/dark × Blue/Green/Fuchsia/Gray.                                             |
+| Theme      | Light, dark, and system preference.                                               |
 | Input      | Mouse, keyboard, touch, screen reader.                                            |
 | Motion     | Normal, OS reduced motion, in-app reduced motion.                                 |
 | Width      | Narrow phone, phone, tablet, desktop, wide desktop, 200% zoom.                    |
@@ -389,10 +376,10 @@ Before merging a UI change, confirm:
 - Icons come from the mapper and intentional animation uses the complete hitbox.
 - No generic control/icon scaling has been introduced.
 - Keyboard order, focus visibility/return, accessible names, and error associations work.
-- Light/dark and all color themes remain legible.
+- Light, dark, and system color preferences remain legible.
 - OS and in-app reduced motion work immediately.
 - Mobile safe areas, narrow widths, long content, and 200% zoom have been tested.
 - Destructive actions use clear consequences and the shared confirmation flow.
 - Formatting, lint, tests, and the production build pass.
 
-When a new reusable visual behavior is needed, implement and document it in the relevant shared primitive first. When a new application-wide token is needed, define both light and dark semantics in `app/globals.css`, verify all selectable palettes, and add it to this guide.
+When a new reusable visual behavior is needed, implement and document it in the relevant shared primitive first. When a new application-wide token is needed, define both light and dark semantics in `src/globals.css` and add it to this guide.

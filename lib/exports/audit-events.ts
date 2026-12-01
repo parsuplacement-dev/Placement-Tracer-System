@@ -1,7 +1,7 @@
 import { stringify } from "csv-stringify/sync";
 
-import { listSecurityAuditEvents } from "@/lib/repositories/audit.repository";
-import { spreadsheetSafeRecord } from "@/lib/security/csv";
+import { listSecurityAuditEvents } from "../repositories/audit.repository";
+import { spreadsheetSafeRecord } from "../security/csv";
 
 interface AuditEventExportFilters {
   search?: string;

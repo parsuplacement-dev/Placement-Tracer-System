@@ -1,8 +1,7 @@
-"use client";
 
-import { SearchInput } from "@/components/ui/search-input";
+import { SearchInput } from "../components/ui/search-input";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../components/ui/button";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -12,17 +11,17 @@ import {
   LuPlus,
   LuRefreshCw,
   LuTrash2,
-} from "@/components/ui/icons";
+} from "../components/ui/icons";
 
-import ManualResponseModal from "@/src/components/admin/responses/ManualResponseModal";
-import ExportButton from "@/components/admin/ExportButton";
-import { SelectField } from "@/components/forms/SelectField";
-import ResponseTable from "@/src/components/responses/ResponseTable";
-import { useToast } from "@/components/ui/Toast";
-import ConfirmationDialog from "@/components/ui/ConfirmationDialog";
-import { useDebouncedValue } from "@/lib/hooks/use-debounced-value";
-import { PROGRAMS } from "@/lib/programs/catalog";
-import { AdminResponseFilters, StudyPeriodSummary } from "@/types";
+import ManualResponseModal from "../components/admin/responses/ManualResponseModal";
+import ExportButton from "../components/admin/ExportButton";
+import { SelectField } from "../components/forms/SelectField";
+import ResponseTable from "../components/responses/ResponseTable";
+import { useToast } from "../components/ui/Toast";
+import ConfirmationDialog from "../components/ui/ConfirmationDialog";
+import { useDebouncedValue } from "../../lib/hooks/use-debounced-value";
+import { PROGRAMS } from "../../lib/programs/catalog";
+import { AdminResponseFilters, StudyPeriodSummary } from "../../types";
 
 function ResponseSearchField({
   initialValue,

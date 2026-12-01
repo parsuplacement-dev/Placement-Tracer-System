@@ -1,4 +1,8 @@
-# Vite + React rewrite plan
+# Vite + React Rewrite Plan
+
+> **Status:** The Vite/Fastify migration is now the sole application build. The
+> legacy Next.js app and its build configuration have been removed; older
+> rollback and retention notes below are historical and no longer apply.
 
 ## Recommendation
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { IconLink as Link } from "@/components/ui/icon-link";
-import RecentResponses from "@/components/admin/dashboard/RecentResponses";
-import EmploymentPieChart from "@/components/admin/dashboard/EmploymentPieChart";
-import { buttonVariants } from "@/components/ui/button-variants";
+import { IconLink as Link } from "../components/ui/icon-link";
+import RecentResponses from "../components/admin/dashboard/RecentResponses";
+import EmploymentPieChart from "../components/admin/dashboard/EmploymentPieChart";
+import { buttonVariants } from "../components/ui/button-variants";
 import {
   LuBriefcaseBusiness,
   LuCalendarClock,
@@ -14,12 +14,13 @@ import {
   LuGraduationCap,
   LuPlus,
   LuUsersRound,
-} from "@/components/ui/icons";
-import ErrorState from "@/components/ui/ErrorState";
-import { useAuth } from "@/src/auth/AuthProvider";
-import { friendlyRequestMessage, readApiJson } from "@/lib/api/client-errors";
-import { PROGRAMS } from "@/lib/programs/catalog";
-import type { AdminResponseSummary } from "@/types";
+} from "../components/ui/icons";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+import { useAuth } from "../auth/AuthProvider";
+import { friendlyRequestMessage, readApiJson } from "../../lib/api/client-errors";
+import { PROGRAMS } from "../../lib/programs/catalog";
+import type { AdminResponseSummary } from "../../types";
 
 interface DashboardPayload {
   openStudy: {
@@ -93,9 +94,38 @@ export default function AdminDashboardPage() {
     return () => controller.abort();
   }, [retry]);
 
+  const isAdmin = user?.role === "admin";
+  const dashboardHeader = user ? (
+    <header className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
+        <div className="min-w-0 flex-1 basis-72">
+          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
+            <LuChartNoAxesCombined aria-hidden="true" />
+            {isAdmin ? "Administration overview" : "Coordinator overview"}
+          </div>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            Welcome back, {firstName(user.name)}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
+            Monitor graduate tracer activity and continue the work that needs
+            your attention.
+          </p>
+        </div>
+        <Link
+          href="/admin/responses"
+          className={buttonVariants({ variant: "default", size: "lg" })}
+        >
+          View responses
+          <LuChevronRight aria-hidden="true" />
+        </Link>
+      </div>
+    </header>
+  ) : null;
+
   if (error) {
     return (
-      <div className="mx-auto flex min-h-[60dvh] w-full max-w-3xl items-center px-5">
+      <div className="space-y-5">
+        {dashboardHeader}
         <ErrorState
           message={error}
           retryLabel="Refresh this section"
@@ -104,7 +134,14 @@ export default function AdminDashboardPage() {
       </div>
     );
   }
-  if (!payload || !user) return <p role="status">Loading dashboard…</p>;
+  if (!payload || !user) {
+    return (
+      <div className="space-y-6">
+        {dashboardHeader}
+        <LoadingState message="Loading dashboard…" />
+      </div>
+    );
+  }
 
   const { openStudy, summary } = payload;
   const openCounts = summary.studyCounts.find(
@@ -148,7 +185,6 @@ export default function AdminDashboardPage() {
   const programNames = new Map(
     PROGRAMS.map((program) => [program.value, program.label]),
   );
-  const isAdmin = user.role === "admin";
   const metrics = [
     {
       label: "Active participation",
@@ -179,30 +215,7 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <header className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-6 p-6 sm:p-8">
-          <div className="min-w-0 flex-1 basis-72">
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
-              <LuChartNoAxesCombined aria-hidden="true" />
-              {isAdmin ? "Administration overview" : "Coordinator overview"}
-            </div>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Welcome back, {firstName(user.name)}
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-              Monitor graduate tracer activity and continue the work that needs
-              your attention.
-            </p>
-          </div>
-          <Link
-            href="/admin/responses"
-            className={buttonVariants({ variant: "default", size: "lg" })}
-          >
-            View responses
-            <LuChevronRight aria-hidden="true" />
-          </Link>
-        </div>
-      </header>
+      {dashboardHeader}
 
       <section
         aria-label="Tracer study metrics"

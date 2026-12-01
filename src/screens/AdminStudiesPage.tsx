@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import StudyScheduler, {
   type StudiesPayload,
-} from "@/components/admin/studies/StudyScheduler";
-import { useToast } from "@/components/ui/Toast";
+} from "../components/admin/studies/StudyScheduler";
+import { Button } from "../components/ui/button";
+import { LuPlus } from "../components/ui/icons";
+import LoadingState from "../components/ui/LoadingState";
+import { useToast } from "../components/ui/Toast";
 
 type StudiesResponse = {
   success: boolean;
@@ -42,17 +45,44 @@ export default function AdminStudiesPage() {
     return () => controller.abort();
   }, [showToast]);
 
+  const header = (
+    <header className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-border bg-card/80 p-5 shadow-lg">
+      <div className="min-w-0 flex-1 basis-72">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+          Tracer Studies
+        </h1>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground sm:text-base">
+          Create studies, manually control access, and export responses.
+        </p>
+      </div>
+      <Button type="button" variant="default" disabled={!data}>
+        <LuPlus size={16} animated />
+        Create Study
+      </Button>
+    </header>
+  );
+
   if (error) {
     return (
-      <p
-        className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive"
-        role="alert"
-      >
-        {error}
-      </p>
+      <div className="space-y-6">
+        {header}
+        <p
+          className="rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive"
+          role="alert"
+        >
+          {error}
+        </p>
+      </div>
     );
   }
-  if (!data) return <p role="status">Loading studies…</p>;
+  if (!data) {
+    return (
+      <div className="space-y-6">
+        {header}
+        <LoadingState message="Loading studies…" />
+      </div>
+    );
+  }
 
   return <StudyScheduler initialData={data} />;
 }

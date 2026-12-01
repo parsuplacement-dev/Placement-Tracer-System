@@ -1,4 +1,4 @@
-import type { FormResponseSource, StudyPeriodStatus } from "@/types";
+import type { FormResponseSource, StudyPeriodStatus } from "../../types";
 
 export function canChangeResponseDocuments({
   source,

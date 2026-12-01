@@ -1,6 +1,6 @@
 import "server-only";
 
-import { supabase } from "@/lib/supabase/server";
+import { supabase } from "../supabase/server";
 
 export interface DirectDriveUploadSession {
   id: string;

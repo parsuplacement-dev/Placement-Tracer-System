@@ -1,20 +1,19 @@
-"use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../ui/button";
 
 import { useEffect, useState } from "react";
-import { AdminResponseFilters, AdminResponseSummary, Survey } from "@/types";
-import ManualResponseEditor from "@/components/admin/responses/ManualResponseEditor";
+import { AdminResponseFilters, AdminResponseSummary, Survey } from "../../../types";
+import ManualResponseEditor from "../admin/responses/ManualResponseEditor";
 import ReadOnlyResponseDetails, {
   TracerResponseModalHeader,
-} from "@/components/responses/ReadOnlyResponseDetails";
-import { LuEye, LuPencil, LuRefreshCw, LuTrash2 } from "@/components/ui/icons";
-import { useToast } from "@/components/ui/Toast";
-import Modal from "@/components/ui/Modal";
-import ConfirmationDialog from "@/components/ui/ConfirmationDialog";
-import LoadingState from "@/components/ui/LoadingState";
-import { friendlyRequestMessage } from "@/lib/api/client-errors";
-import { TableActionMenu } from "@/components/ui/table-action-menu";
+} from "./ReadOnlyResponseDetails";
+import { LuEye, LuPencil, LuRefreshCw, LuTrash2 } from "../ui/icons";
+import { useToast } from "../ui/Toast";
+import Modal from "../ui/Modal";
+import ConfirmationDialog from "../ui/ConfirmationDialog";
+import LoadingState from "../ui/LoadingState";
+import { friendlyRequestMessage } from "../../../lib/api/client-errors";
+import { TableActionMenu } from "../ui/table-action-menu";
 import {
   Table,
   TableBody,
@@ -22,15 +21,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-
-import { PROGRAMS } from "@/lib/programs/catalog";
+} from "../ui/table";
+import { PROGRAMS } from "../../../lib/programs/catalog";
 import {
   SortableTableHead,
   type SortDirection,
-} from "@/components/ui/sortable-table-head";
-import { TableContentState } from "@/components/ui/table-content-state";
-import { CopyButton } from "@/components/ui/copy-button";
+} from "../ui/sortable-table-head";
+import { TableContentState } from "../ui/table-content-state";
+import { CopyButton } from "../ui/copy-button";
 
 type ResponseSortKey =
   | "name"

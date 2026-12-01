@@ -907,7 +907,6 @@ components/
 │   └── ScrollContainer.tsx       # Scroll management
 └── settings/                    # User settings
     ├── SettingsPage.tsx         # Settings container
-    ├── ColorThemePreference.tsx  # Theme selector
     ├── MotionPreference.tsx      # Reduced motion toggle
     └── ...
 ```

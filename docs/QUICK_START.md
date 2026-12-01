@@ -38,8 +38,7 @@ npm run dev
 ```
 
 Open <http://localhost:5173>. Vite serves the React app and proxies `/api`
-requests to Fastify on port 3001. The legacy Next.js app is optional and can be
-started separately with `npm run dev:legacy` for comparison or rollback.
+requests to Fastify on port 3001.
 
 ## Verify the setup
 
@@ -56,12 +55,10 @@ database/Drive workflows require valid environment settings.
 
 ## Vercel deployment
 
-Vercel detects the root `server.ts` Fastify entry. The checked-in `vercel.json`
-runs the Vite build and bundles `dist/` with the Fastify function, which serves
-the API, static assets, and SPA deep links from one origin. Configure the
-environment variables in Vercel, then deploy a preview and test authentication,
-response submission, uploads, exports, and Drive operations before production
-cutover. Keep the legacy deployment available during the rollback period.
+The root `server.js` entry serves the Fastify API and built Vite SPA. Configure
+the environment variables in the deployment platform, then deploy a preview
+and test authentication, response submission, uploads, exports, and Drive
+operations before production cutover.
 
 ## Next steps
 

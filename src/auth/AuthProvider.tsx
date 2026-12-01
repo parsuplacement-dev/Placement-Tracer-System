@@ -7,8 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import type { AuthUser } from "@/lib/auth/types";
-import { needsSignupName } from "@/lib/auth/signup-name";
+import RouteLoadingState from "../components/ui/RouteLoadingState";
+import SessionServiceUnavailablePage from "../screens/SessionServiceUnavailablePage";
+import type { AuthUser } from "../../lib/auth/types";
+import { needsSignupName } from "../../lib/auth/signup-name";
 
 type AuthStatus = "loading" | "authenticated" | "anonymous" | "error";
 
@@ -90,13 +92,11 @@ export function RequireUser({
   const { status, user } = useAuth();
   const location = useLocation();
 
-  if (status === "loading") return <p role="status">Checking your session…</p>;
+  if (status === "loading") {
+    return <RouteLoadingState message="Checking your session…" />;
+  }
   if (status === "error") {
-    return (
-      <p role="alert">
-        The session service is unavailable. Refresh the page or try again later.
-      </p>
-    );
+    return <SessionServiceUnavailablePage />;
   }
   if (!user)
     return <Navigate to="/signin" replace state={{ from: location }} />;

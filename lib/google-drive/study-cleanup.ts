@@ -1,16 +1,16 @@
-import { deleteDriveFile, moveDriveFile } from "@/lib/google-drive/files";
+import { deleteDriveFile, moveDriveFile } from "./files";
 import {
   getAdminFilesHierarchyKey,
   getOrCreateAdminFilesRoot,
-} from "@/lib/google-drive/initialize-hierarchy";
-import { getDriveRootId } from "@/lib/google-drive/browser";
+} from "./initialize-hierarchy";
+import { getDriveRootId } from "./browser";
 import {
   deleteRegisteredDriveFolders,
   getRegisteredDriveFolder,
   listRegisteredDriveFolderDescendants,
   rekeyRegisteredDriveFolder,
   updateRegisteredDriveFolder,
-} from "@/lib/repositories/google-drive-folders.repository";
+} from "../repositories/google-drive-folders.repository";
 
 function studyFolderKey(studyId: string) {
   return `drive-root:${getDriveRootId()}:study:${studyId}`;

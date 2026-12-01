@@ -1,13 +1,13 @@
-"use client";
 
 import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../auth/AuthProvider";
 import { FcGoogle } from "react-icons/fc";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import ConfirmationDialog from "@/components/ui/ConfirmationDialog";
-import { LuGraduationCap, LuShieldCheck } from "@/components/ui/icons";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import LoadingState from "../components/ui/LoadingState";
+import ConfirmationDialog from "../components/ui/ConfirmationDialog";
+import { LuGraduationCap, LuShieldCheck } from "../components/ui/icons";
 import { z } from "zod";
 
 type SignupName = {
@@ -93,7 +93,13 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
 
   if (status === "loading") {
-    return <p role="status">Checking your account…</p>;
+    return (
+      <LoadingState
+        fullPage
+        title="Account setup"
+        message="Checking your account…"
+      />
+    );
   }
   if (status === "error") {
     return (

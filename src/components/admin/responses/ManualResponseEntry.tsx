@@ -1,6 +1,5 @@
-"use client";
 
-import { Input } from "@/components/ui/input";
+import { Input } from "../../ui/input";
 
 import { useNavigate } from "react-router-dom";
 import {
@@ -11,20 +10,20 @@ import {
   useState,
 } from "react";
 
-import { SelectField } from "@/components/forms/SelectField";
+import { SelectField } from "../../forms/SelectField";
 import GraduateTracerForm, {
   PendingSurveyDocuments,
-} from "@/components/forms/GraduateTracerForm";
-import { surveyToAnswers } from "@/lib/forms/graduate-tracer-adapter";
-import { defaultSurvey } from "@/lib/surveys/defaults";
-import { uploadFormResponseDocument } from "@/lib/api/form-response-documents";
-import { readApiJson } from "@/lib/api/client-errors";
+} from "../../forms/GraduateTracerForm";
+import { surveyToAnswers } from "../../../../lib/forms/graduate-tracer-adapter";
+import { defaultSurvey } from "../../../../lib/surveys/defaults";
+import { uploadFormResponseDocument } from "../../../../lib/api/form-response-documents";
+import { readApiJson } from "../../../../lib/api/client-errors";
 import {
   StudyPeriod,
   Survey,
   SurveyDocument,
   SurveyDocumentType,
-} from "@/types";
+} from "../../../../types";
 
 export interface ManualResponseDraft {
   responseId: string;

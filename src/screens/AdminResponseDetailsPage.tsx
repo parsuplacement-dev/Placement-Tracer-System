@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import ResponseWorkspace from "@/components/responses/ResponseWorkspace";
-import ErrorState from "@/components/ui/ErrorState";
-import { friendlyRequestMessage } from "@/lib/api/client-errors";
-import type { Survey } from "@/types";
-import NotFoundPage from "@/src/screens/NotFoundPage";
+import ResponseWorkspace from "../components/responses/ResponseWorkspace";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+import { friendlyRequestMessage } from "../../lib/api/client-errors";
+import type { Survey } from "../../types";
+import NotFoundPage from "./NotFoundPage";
 
 interface ResponsePayload {
   response: Survey;
@@ -63,15 +64,24 @@ export default function AdminResponseDetailsPage() {
   if (error) {
     return (
       <div className="mx-auto flex min-h-[60dvh] w-full max-w-3xl items-center px-5">
-        <ErrorState
-          message={error}
-          retryLabel="Refresh this section"
-          onRetry={() => setRetry((current) => current + 1)}
-        />
+        <div className="w-full space-y-5">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+            Response details
+          </h1>
+          <ErrorState
+            message={error}
+            retryLabel="Refresh this section"
+            onRetry={() => setRetry((current) => current + 1)}
+          />
+        </div>
       </div>
     );
   }
-  if (!payload) return <p role="status">Loading response…</p>;
+  if (!payload) {
+    return (
+      <LoadingState title="Response details" message="Loading response…" />
+    );
+  }
 
   return (
     <ResponseWorkspace

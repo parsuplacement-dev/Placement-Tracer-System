@@ -1,11 +1,9 @@
 # API Reference — Placement Tracer System
 
-This reference describes the standalone Fastify API used by the Vite + React
-application. All 43 Next.js API route files and their 54 effective HTTP method
-declarations are represented in Fastify, including the plural response-path
-aliases. Route coverage and type safety are verified; production data and
-Google Drive parity still require staging acceptance before Next.js can be
-retired.
+This reference describes the Fastify API used by the Vite + React application.
+The API includes the migrated route methods and plural response-path aliases.
+Route coverage and type safety are verified; production data and Google Drive
+workflows should be validated in the target environment.
 
 ## Base URLs
 
@@ -175,12 +173,9 @@ detect conflicting edits.
 
 ## Migration and acceptance status
 
-All discovered Next.js API route methods are registered in Fastify; the
-legacy Next.js app remains available as a reference and rollback path. API and
-Vite typechecks and Fastify route/authentication and SPA-serving tests pass.
-The single-function Vercel setup is configured, but a preview deployment and
-Supabase-backed business workflows, live Google Drive upload/export behavior,
-and role-scoped staging parity still need end-to-end acceptance before the
-legacy Next.js runtime is removed. Apply the
+The API and Vite typechecks and Fastify route/authentication and SPA-serving
+tests cover the local implementation. Validate Supabase-backed business
+workflows, live Google Drive upload/export behavior, and role-scoped access in
+a preview deployment. Apply the
 `20261201000000_add_google_drive_sync_state.sql` migration before deploying
 incremental Drive synchronization.

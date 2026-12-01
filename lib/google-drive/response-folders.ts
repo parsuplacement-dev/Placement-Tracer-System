@@ -1,6 +1,6 @@
-import { getStudyContext } from "@/lib/repositories/forms.repository";
-import { PROGRAM_FOLDER_MAP, PROGRAMS } from "@/lib/programs/catalog";
-import { FormResponse, SurveyDocument } from "@/types";
+import { getStudyContext } from "../repositories/forms.repository";
+import { PROGRAM_FOLDER_MAP, PROGRAMS } from "../programs/catalog";
+import { FormResponse, SurveyDocument } from "../../types";
 
 import { getOrCreateManagedFolder, getParentFolderId } from "./folders";
 

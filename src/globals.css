@@ -52,8 +52,7 @@
   --card-foreground: var(--undertone-950);
   --popover: var(--color-white);
   --popover-foreground: var(--undertone-950);
-  /* The 700/800 steps keep white button labels above WCAG AA across every
-     selectable accent palette. Lighter steps remain available for tint fills. */
+  /* The 700/800 steps keep white button labels above WCAG AA. */
   --primary: var(--palette-700);
   --primary-hover: var(--palette-800);
   --primary-foreground: var(--color-white);
@@ -71,7 +70,7 @@
   --overlay: color-mix(in oklab, var(--color-black) 40%, transparent);
   --control-border-subtle: color-mix(
     in oklab,
-    var(--undertone-200) 94%,
+    var(--undertone-200) 97%,
     var(--palette-400)
   );
   --border: var(--control-border-subtle);
@@ -93,7 +92,7 @@
   --sidebar-ring: var(--palette-700);
 
   /* Effects */
-  --elevation-color: color-mix(in oklab, var(--undertone-950) 16%, transparent);
+  --elevation-color: color-mix(in oklab, var(--undertone-950) 10%, transparent);
   scrollbar-color: var(--border) transparent;
 }
 
@@ -156,13 +155,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
-  /* Broad, low-opacity shadows read as height instead of a second border. */
-  --shadow-xs: 0 2px 6px -2px var(--elevation-color);
-  --shadow-sm: 0 5px 16px -6px var(--elevation-color);
-  --shadow-md: 0 10px 28px -10px var(--elevation-color);
-  --shadow-lg: 0 18px 44px -16px var(--elevation-color);
-  --shadow-xl: 0 26px 64px -22px var(--elevation-color);
-  --shadow-2xl: 0 34px 80px -26px var(--elevation-color);
+  --shadow-xs: 0 1px 3px -1px var(--elevation-color);
+  --shadow-sm: 0 2px 6px -2px var(--elevation-color);
+  --shadow-md: 0 5px 14px -6px var(--elevation-color);
+  --shadow-lg: 0 10px 24px -10px var(--elevation-color);
+  --shadow-xl: 0 16px 36px -16px var(--elevation-color);
+  --shadow-2xl: 0 22px 48px -22px var(--elevation-color);
 }
 
 @layer base {
@@ -312,178 +310,89 @@
 /* Theme variants */
 .dark {
   color-scheme: dark;
-  --surface: var(--undertone-800);
-  --data-hover: var(--undertone-800);
-  --data-header: color-mix(
+  --surface: color-mix(
     in oklab,
-    var(--undertone-800) 50%,
-    var(--undertone-900)
+    var(--color-gray-800) 94%,
+    var(--color-slate-700)
   );
-  --nav-inactive: var(--undertone-400);
-  --nav-active: var(--palette-300);
-  --background: var(--undertone-950);
-  --foreground: var(--undertone-200);
-  --card: var(--undertone-900);
-  --card-foreground: var(--undertone-200);
-  --popover: var(--undertone-900);
-  --popover-foreground: var(--undertone-200);
-  --primary: var(--palette-500);
-  --primary-hover: var(--palette-400);
-  --primary-foreground: var(--undertone-950);
-  --secondary: var(--undertone-800);
-  --secondary-foreground: var(--undertone-200);
-  --muted: var(--undertone-800);
-  --muted-foreground: var(--undertone-400);
-  --accent: var(--palette-500);
-  --accent-foreground: var(--undertone-950);
-  --destructive: var(--color-rose-400);
-  --destructive-foreground: var(--color-slate-950);
-  --success: var(--color-emerald-400);
-  --success-foreground: var(--color-slate-950);
-  --warning: var(--color-amber-300);
-  --warning-foreground: var(--color-slate-950);
-  --overlay: color-mix(in oklab, var(--color-black) 60%, transparent);
-  --control-border-subtle: color-mix(
+  --data-hover: color-mix(
     in oklab,
-    var(--undertone-800) 92%,
-    var(--palette-500)
+    var(--color-gray-800) 94%,
+    var(--color-slate-700)
   );
-  --border: var(--control-border-subtle);
-  --input: var(--control-border-subtle);
-  --ring: var(--palette-500);
-  --sidebar: var(--undertone-900);
-  --sidebar-foreground: var(--undertone-200);
-  --sidebar-primary: var(--palette-500);
-  --sidebar-primary-foreground: var(--undertone-950);
-  --sidebar-accent: var(--undertone-800);
-  --sidebar-accent-foreground: var(--undertone-200);
-  --sidebar-ring: var(--palette-500);
-  --elevation-color: color-mix(in oklab, var(--undertone-950) 68%, transparent);
-}
-
-:root[data-color-theme="green"] {
-  --palette-300: var(--color-emerald-300);
-  --palette-400: var(--color-emerald-400);
-  --palette-500: var(--color-emerald-500);
-  --palette-600: var(--color-emerald-600);
-  --palette-700: var(--color-emerald-700);
-  --palette-800: var(--color-emerald-800);
-  --palette-950: var(--color-emerald-950);
-  --undertone-50: var(--color-olive-50);
-  --undertone-100: var(--color-olive-100);
-  --undertone-200: var(--color-olive-200);
-  --undertone-300: var(--color-olive-300);
-  --undertone-400: var(--color-olive-400);
-  --undertone-500: var(--color-olive-500);
-  --undertone-600: var(--color-olive-600);
-  --undertone-700: var(--color-olive-700);
-  --undertone-800: var(--color-olive-800);
-  --undertone-900: var(--color-olive-900);
-  --undertone-950: var(--color-olive-950);
-}
-
-:root[data-color-theme="purple"] {
-  --palette-300: var(--color-fuchsia-300);
-  --palette-400: var(--color-fuchsia-400);
-  --palette-500: var(--color-fuchsia-500);
-  --palette-600: var(--color-fuchsia-600);
-  --palette-700: var(--color-fuchsia-700);
-  --palette-800: var(--color-fuchsia-800);
-  --palette-950: var(--color-fuchsia-950);
-  --undertone-50: var(--color-mauve-50);
-  --undertone-100: var(--color-mauve-100);
-  --undertone-200: var(--color-mauve-200);
-  --undertone-300: var(--color-mauve-300);
-  --undertone-400: var(--color-mauve-400);
-  --undertone-500: var(--color-mauve-500);
-  --undertone-600: var(--color-mauve-600);
-  --undertone-700: var(--color-mauve-700);
-  --undertone-800: var(--color-mauve-800);
-  --undertone-900: var(--color-mauve-900);
-  --undertone-950: var(--color-mauve-950);
-}
-
-:root[data-color-theme="gray"] {
-  --palette-300: var(--color-gray-300);
-  --palette-400: var(--color-gray-400);
-  --palette-500: var(--color-gray-500);
-  --palette-600: var(--color-gray-600);
-  --palette-700: var(--color-gray-700);
-  --palette-800: var(--color-gray-800);
-  --palette-950: var(--color-gray-950);
-  --undertone-50: var(--color-gray-50);
-  --undertone-100: var(--color-gray-100);
-  --undertone-200: var(--color-gray-200);
-  --undertone-300: var(--color-gray-300);
-  --undertone-400: var(--color-gray-400);
-  --undertone-500: var(--color-gray-500);
-  --undertone-600: var(--color-gray-600);
-  --undertone-700: var(--color-gray-700);
-  --undertone-800: var(--color-gray-800);
-  --undertone-900: var(--color-gray-900);
-  --undertone-950: var(--color-gray-950);
-  --background: var(--color-gray-100);
-  --surface: var(--color-gray-200);
-  --card: var(--color-gray-50);
-  --card-foreground: var(--color-gray-950);
-  --popover: var(--color-gray-50);
-  --popover-foreground: var(--color-gray-950);
-  --secondary: var(--color-gray-200);
-  --secondary-foreground: var(--color-gray-950);
-  --muted: color-mix(
-    in oklab,
-    var(--color-gray-100) 45%,
-    var(--color-gray-200)
-  );
-  --muted-foreground: var(--color-gray-600);
-  --data-hover: var(--color-white);
-  --data-header: var(--color-gray-50);
-  --control-border-subtle: var(--color-gray-200);
-  --sidebar: var(--color-gray-50);
-  --sidebar-foreground: var(--color-gray-950);
-  --sidebar-accent: var(--color-gray-200);
-  --sidebar-accent-foreground: var(--color-gray-950);
-  --accent: var(--color-gray-500);
-  --brand-accent: var(--color-gray-500);
-  --primary: var(--color-gray-700);
-  --primary-hover: var(--color-gray-800);
-  --primary-foreground: var(--color-white);
-  --ring: var(--color-gray-600);
-  --sidebar-primary: var(--color-gray-700);
-  --sidebar-ring: var(--color-gray-600);
-}
-
-:root.dark[data-color-theme="gray"] {
-  --background: var(--color-gray-950);
-  --surface: var(--color-gray-800);
-  --card: var(--color-gray-900);
-  --card-foreground: var(--color-gray-200);
-  --popover: var(--color-gray-900);
-  --popover-foreground: var(--color-gray-200);
-  --secondary: var(--color-gray-800);
-  --secondary-foreground: var(--color-gray-200);
-  --muted: var(--color-gray-800);
-  --muted-foreground: var(--color-gray-400);
-  --data-hover: var(--color-gray-800);
   --data-header: color-mix(
     in oklab,
     var(--color-gray-800) 50%,
     var(--color-gray-900)
   );
-  --control-border-subtle: var(--color-gray-800);
-  --sidebar: var(--color-gray-900);
-  --sidebar-foreground: var(--color-gray-200);
-  --sidebar-accent: var(--color-gray-800);
-  --sidebar-accent-foreground: var(--color-gray-200);
-  --accent: var(--color-gray-400);
-  --brand-accent: var(--color-gray-400);
-  --primary: var(--color-gray-300);
-  --primary-hover: var(--color-gray-200);
+  --nav-inactive: var(--undertone-400);
+  --nav-active: var(--palette-300);
+  --background: color-mix(
+    in oklab,
+    var(--color-gray-950) 94%,
+    var(--color-slate-900)
+  );
+  --foreground: var(--color-gray-200);
+  --card: color-mix(
+    in oklab,
+    var(--color-gray-900) 94%,
+    var(--color-slate-800)
+  );
+  --card-foreground: var(--color-gray-200);
+  --popover: color-mix(
+    in oklab,
+    var(--color-gray-900) 94%,
+    var(--color-slate-800)
+  );
+  --popover-foreground: var(--color-gray-200);
+  --primary: var(--palette-500);
+  --primary-hover: var(--palette-400);
   --primary-foreground: var(--color-gray-950);
-  --ring: var(--color-gray-400);
-  --sidebar-primary: var(--color-gray-300);
+  --secondary: color-mix(
+    in oklab,
+    var(--color-gray-800) 94%,
+    var(--color-slate-700)
+  );
+  --secondary-foreground: var(--color-gray-200);
+  --muted: color-mix(
+    in oklab,
+    var(--color-gray-800) 94%,
+    var(--color-slate-700)
+  );
+  --muted-foreground: var(--color-gray-400);
+  --accent: var(--palette-500);
+  --accent-foreground: var(--color-gray-950);
+  --destructive: var(--color-rose-400);
+  --destructive-foreground: var(--color-gray-950);
+  --success: var(--color-emerald-400);
+  --success-foreground: var(--color-gray-950);
+  --warning: var(--color-amber-300);
+  --warning-foreground: var(--color-gray-950);
+  --overlay: color-mix(in oklab, var(--color-black) 60%, transparent);
+  --control-border-subtle: color-mix(
+    in oklab,
+    var(--color-gray-800) 96%,
+    var(--color-slate-700)
+  );
+  --border: var(--control-border-subtle);
+  --input: var(--control-border-subtle);
+  --ring: var(--palette-500);
+  --sidebar: color-mix(
+    in oklab,
+    var(--color-gray-900) 94%,
+    var(--color-slate-800)
+  );
+  --sidebar-foreground: var(--color-gray-200);
+  --sidebar-primary: var(--palette-500);
   --sidebar-primary-foreground: var(--color-gray-950);
-  --sidebar-ring: var(--color-gray-400);
+  --sidebar-accent: color-mix(
+    in oklab,
+    var(--color-gray-800) 94%,
+    var(--color-slate-700)
+  );
+  --sidebar-accent-foreground: var(--color-gray-200);
+  --sidebar-ring: var(--palette-500);
+  --elevation-color: color-mix(in oklab, var(--color-black) 38%, transparent);
 }
 
 /* Motion */

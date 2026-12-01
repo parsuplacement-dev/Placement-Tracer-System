@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import ManualResponseEntry from "@/src/components/admin/responses/ManualResponseEntry";
-import ErrorState from "@/components/ui/ErrorState";
-import { friendlyRequestMessage, readApiJson } from "@/lib/api/client-errors";
-import type { StudyPeriodSummary } from "@/types";
+import ManualResponseEntry from "../components/admin/responses/ManualResponseEntry";
+import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
+import { friendlyRequestMessage, readApiJson } from "../../lib/api/client-errors";
+import type { StudyPeriodSummary } from "../../types";
 
 interface StudiesPayload {
   studies: StudyPeriodSummary[];
@@ -50,7 +51,15 @@ export default function AdminManualResponsePage() {
 
   if (error) {
     return (
-      <div className="mx-auto flex min-h-[60dvh] w-full max-w-3xl items-center px-5">
+      <div className="mx-auto w-full max-w-5xl space-y-5 px-5">
+        <header>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+            Add Manual Response
+          </h1>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground sm:text-base">
+            Transcribe a historical response collected through Google Forms.
+          </p>
+        </header>
         <ErrorState
           message={error}
           retryLabel="Try again"
@@ -59,7 +68,21 @@ export default function AdminManualResponsePage() {
       </div>
     );
   }
-  if (!payload) return <p role="status">Loading tracer studies…</p>;
+  if (!payload) {
+    return (
+      <div className="mx-auto w-full max-w-5xl space-y-6 pb-16">
+        <header>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+            Add Manual Response
+          </h1>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground sm:text-base">
+            Transcribe a historical response collected through Google Forms.
+          </p>
+        </header>
+        <LoadingState message="Loading tracer studies…" />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 pb-16">

@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from "react";
-import ErrorState from "@/components/ui/ErrorState";
+import { TriangleAlert } from "lucide-react";
+import { Button } from "./ui/button";
+import StatusPage from "./ui/StatusPage";
 
 interface AppErrorBoundaryState {
   hasError: boolean;
@@ -22,13 +24,17 @@ export default class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto flex min-h-[60dvh] w-full max-w-3xl items-center px-5">
-          <ErrorState
-            message="This section could not be displayed. Your saved records were not changed."
-            retryLabel="Reload the application"
-            onRetry={() => window.location.reload()}
-          />
-        </div>
+        <StatusPage
+          code="500"
+          title="This page could not load"
+          description="Something went wrong while displaying this page. Your saved records were not changed."
+          icon={TriangleAlert}
+          tone="destructive"
+        >
+          <Button type="button" onClick={() => window.location.reload()}>
+            Reload the application
+          </Button>
+        </StatusPage>
       );
     }
 

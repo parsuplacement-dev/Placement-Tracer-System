@@ -1,9 +1,9 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import RoleChangeNotice from "@/components/auth/RoleChangeNotice";
-import SessionKeepAlive from "@/components/auth/SessionKeepAlive";
-import DashboardNavigation from "@/components/layout/DashboardNavigation";
-import { ROLES } from "@/types";
-import { useAuth } from "@/src/auth/AuthProvider";
+import RoleChangeNotice from "../components/auth/RoleChangeNotice";
+import SessionKeepAlive from "../components/auth/SessionKeepAlive";
+import DashboardNavigation from "../components/layout/DashboardNavigation";
+import { ROLES } from "../../types";
+import { useAuth } from "../auth/AuthProvider";
 import type { ReactNode } from "react";
 
 export default function DashboardShell({ children }: { children: ReactNode }) {
@@ -19,11 +19,7 @@ export default function DashboardShell({ children }: { children: ReactNode }) {
         role={user?.role ?? ROLES.ALUMNI}
         pathname={pathname}
         onNavigate={(href) => {
-          if (href === pathname) {
-            window.location.reload();
-          } else {
-            navigate(href);
-          }
+          if (href !== pathname) navigate(href);
         }}
       />
       <main className="min-w-0 flex-1 px-4 sm:px-6">

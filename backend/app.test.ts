@@ -91,12 +91,12 @@ describe("API foundation", () => {
     }
   });
 
-  it("applies the legacy authentication rate limit at the API boundary", async () => {
+  it("applies relaxed rate limits at the API boundary", async () => {
     const rateLimitApp = buildApi({ logger: false });
     await rateLimitApp.ready();
 
     try {
-      for (let request = 0; request < 30; request += 1) {
+      for (let request = 0; request < 120; request += 1) {
         await rateLimitApp.inject({
           method: "GET",
           url: "/api/auth/unregistered",
@@ -109,10 +109,22 @@ describe("API foundation", () => {
       });
 
       assert.equal(response.statusCode, 429);
-      assert.equal(response.headers["ratelimit-limit"], "30");
+      assert.equal(response.headers["ratelimit-limit"], "120");
       assert.equal(response.headers["ratelimit-remaining"], "0");
       assert.ok(response.headers["retry-after"]);
       assert.equal(response.headers["cache-control"], "private, no-store");
+
+      const exportResponse = await rateLimitApp.inject({
+        method: "GET",
+        url: "/api/admin/accounts/export",
+      });
+      assert.equal(exportResponse.headers["ratelimit-limit"], "30");
+
+      const mutationResponse = await rateLimitApp.inject({
+        method: "POST",
+        url: "/api/admin/accounts",
+      });
+      assert.equal(mutationResponse.headers["ratelimit-limit"], "300");
     } finally {
       await rateLimitApp.close();
     }

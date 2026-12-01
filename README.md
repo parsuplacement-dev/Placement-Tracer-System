@@ -1,8 +1,8 @@
 # Placement Tracer System
 
-Production-oriented graduate tracer study administration and alumni response system for the Partido State University Placement Unit. The application uses a Vite + React SPA and a Fastify API, backed by Supabase Auth/PostgreSQL and Google Drive. Next.js remains as a legacy rollback/reference app while the Vercel cutover is validated.
+Production-oriented graduate tracer study administration and alumni response system for the Partido State University Placement Unit. The application uses a Vite + React SPA and a Fastify API, backed by Supabase Auth/PostgreSQL and Google Drive.
 
-This README is the operational and developer handoff document. The UI rules are in [`docs/design.md`](docs/design.md), the versioned database history is in [`supabase/migrations`](supabase/migrations), and the complete maintained-file inventory is at the end of this document.
+This README is the operational and developer handoff document. The UI rules are in [`docs/design.md`](docs/design.md), and the versioned database history is in [`supabase/migrations`](supabase/migrations).
 
 ## What the system does
 
@@ -21,7 +21,7 @@ This README is the operational and developer handoff document. The UI rules are 
 
 The Vite frontend includes the install manifest and offline reconnect behavior.
 Production pages are not cached as application data; only static assets are reused
-offline. The legacy Next.js app remains available as a rollback/reference app.
+offline.
 
 ## Technology and runtime
 
@@ -29,8 +29,7 @@ offline. The legacy Next.js app remains available as a rollback/reference app.
 | ----------------- | ----------------------------------------------------------------------------- |
 | Frontend          | Vite + React `19.2.4`, TypeScript 5; client-side routes for all 16 UI pages  |
 | API               | Fastify 5; all 54 discovered API method declarations are registered           |
-| Legacy reference  | Next.js `16.2.9`; retained temporarily for rollback and comparison             |
-| Styling           | Tailwind CSS 4, semantic CSS variables, Base UI, shadcn configuration         |
+| Styling           | Tailwind CSS 4, semantic CSS variables, Base UI, and shared UI primitives     |
 | Forms             | React Hook Form and Zod                                                       |
 | Server data       | Supabase PostgreSQL through a server-only service credential                  |
 | Authentication    | Supabase Auth with Google OAuth; provider-neutral application account adapter |
@@ -56,9 +55,24 @@ one Fastify function (server.js)
        -> Supabase Auth/PostgreSQL and Google Drive
 ```
 
-The Vite SPA contains all 16 discovered UI destinations, and Fastify implements the 54 effective HTTP methods found across the legacy API route inventory. The SPA does not hand unported requests to Next.js. The root `server.js` entry is the Vercel Fastify function: it serves the API, built `dist/` assets, and the client-side route fallback from one origin. `npm run build` compiles the backend TypeScript into `server-build/` so the Vercel function can load the runtime modules. `npm run dev` starts the local Fastify API and Vite dev server; `npm run dev:legacy` starts the temporary Next.js reference app separately.
+The Vite SPA contains all 16 UI destinations, and Fastify implements the API routes. The root `server.js` entry serves the API, built `dist/` assets, and the client-side route fallback from one origin. `npm run build` compiles the backend TypeScript into `server-build/` so the server can load the runtime modules. `npm run dev` starts the local Fastify API and Vite dev server.
 
-Fastify is the authorization boundary for the Vite application. Client session checks control presentation only; protected API operations verify identity, role, and organizational scope server-side. `proxy.ts` and the Next.js `app` directory are retained only for legacy rollback/reference.
+Fastify is the authorization boundary for the Vite application. Client session checks control presentation only; protected API operations verify identity, role, and organizational scope server-side.
+
+### Source layout
+
+```text
+backend/       Fastify server, routes, repositories, and API tests
+src/           Vite entry point, pages, layouts, and React components
+lib/           Shared domain, persistence, auth, and integration modules
+types/         Shared API and domain types
+public/        Static assets served by Vite
+supabase/      Database migrations and local Supabase configuration
+```
+
+Keep frontend-only code under `src/`, Fastify code under `backend/`, and
+cross-runtime modules under `lib/` or `types/`. Use relative imports so Vite,
+TypeScript, and Node resolve the same module paths without custom aliases.
 
 ### Roles and access
 
@@ -193,7 +207,7 @@ Start the Fastify API and Vite frontend:
 npm run dev
 ```
 
-Open `http://localhost:5173`. The Vite app proxies `/api` requests to Fastify on port 3001. Start the legacy Next.js app separately with `npm run dev:legacy` only when you need its rollback/reference UI.
+Open `http://localhost:5173`. The Vite app proxies `/api` requests to Fastify on port 3001.
 
 ## Commands
 
@@ -202,14 +216,11 @@ Open `http://localhost:5173`. The Vite app proxies `/api` requests to Fastify on
 | `npm run dev`              | Start Fastify and Vite together.                                   |
 | `npm run dev:frontend`     | Start only the Vite frontend on port 5173.                         |
 | `npm run dev:api`          | Start the new Fastify API on port 3001.                            |
-| `npm run dev:legacy`       | Start the temporary Next.js app on port 3002.                      |
-| `npm run build`            | Build the Vite frontend into `dist/`.                              |
+| `npm run build`            | Build the Vite frontend and Fastify runtime.                       |
 | `npm run typecheck:vite`   | Type-check the Vite frontend and its config.                       |
 | `npm run typecheck:api`    | Type-check the standalone Fastify API.                             |
 | `npm run test:api`         | Run Fastify API tests.                                             |
-| `npm run build:legacy`     | Build the temporary Next.js reference app.                         |
 | `npm run preview`          | Preview the Vite production build locally.                         |
-| `npm run start:legacy`     | Serve the temporary Next.js app on port 3002.                      |
 | `npm run lint`             | Run ESLint across the repository.                                  |
 | `npm test`                 | Run all Node test files under `lib/**/*.test.ts`.                  |
 | `npm run test:forms`       | Alias for the full test command.                                   |
@@ -229,14 +240,14 @@ npm audit --omit=dev
 
 ## Deployment
 
-The Vercel deployment target is one Fastify function serving the API and Vite SPA from the same origin. `vercel.json` explicitly selects Fastify (overriding the legacy Next.js framework detection) and runs `npm run build`. Fastify source lives under `backend/`; do not place implementation modules in the root `api/` directory, which Vercel treats as individual serverless functions. The Fastify static plugin serves hashed build assets with long-lived cache headers, while HTML remains revalidatable. No API rewrites or separate frontend/API origin are required.
+The deployment target is one Fastify server serving the API and Vite SPA from the same origin. Run `npm run build` to generate the Vite assets and backend runtime modules. Fastify source lives under `backend/`; the static plugin serves hashed build assets with long-lived cache headers, while HTML remains revalidatable. No separate frontend/API origin is required.
 
 1. Keep the Vercel Node.js runtime on 24.x and configure the required environment variables from the table above in the correct Vercel environments.
 2. Set `PUBLIC_APP_URL` to the canonical production origin. For previews, leave it unset so the API uses `VERCEL_URL`, or set a preview-specific origin.
 3. Add any custom domain origins to `CORS_ORIGINS`; Vercel deployment and production URLs are allowed automatically. Same-origin API calls do not require a separate API domain.
 4. In Supabase Auth URL Configuration, allow the production and intended preview URLs ending in `/api/auth/google/callback`.
 5. Keep Supabase service credentials and Google Drive secrets in Vercel's encrypted environment variables, never in `VITE_` variables.
-6. Validate sign-in, role-scoped access, response drafts/submissions, document uploads, exports, and Drive operations in a Vercel preview before switching production traffic. Keep the legacy deployment available for rollback until acceptance.
+6. Validate sign-in, role-scoped access, response drafts/submissions, document uploads, exports, and Drive operations in a preview deployment before switching production traffic.
 7. Fastify applies the legacy CSP, referrer, permissions, content-type, and frame protections to the SPA and API; the Admin Files content route retains its stricter document policy. The service worker is served with explicit scope and revalidation headers.
 8. The in-memory rate limiter is per function instance and is not a shared production quota across Vercel instances. Configure Vercel Firewall rate limits or a shared limiter before relying on these thresholds as a security control.
 
@@ -284,7 +295,7 @@ All application relations have RLS enabled and browser roles have no application
 
 ## API routes
 
-Every `/api` request passes through body-size, same-origin mutation, cookie, and rate-limit guards in `proxy.ts`; handlers still perform authoritative authentication and authorization.
+Every `/api` request passes through body-size, same-origin mutation, cookie, and rate-limit guards in the Fastify API; handlers still perform authoritative authentication and authorization.
 
 | Method and path                                                                       | Access/purpose                                                        |
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -353,8 +364,7 @@ Audit metadata must not contain survey answers, authentication tokens, filenames
 
 ## Security invariants
 
-- Never add `NEXT_PUBLIC_` to any current environment variable.
-- Never use `proxy.ts` cookie presence as proof of identity or role.
+- Never expose secrets through `VITE_` variables.
 - Every staff read/write must call the authorization helpers and apply allowed-program scope.
 - Alumni ownership uses the stable `auth_accounts.id`, not the replaceable provider UUID.
 - Published form versions are immutable; create a new version for schema changes.
@@ -365,7 +375,7 @@ Audit metadata must not contain survey answers, authentication tokens, filenames
 - Exported text must pass through spreadsheet-injection protection.
 - Completed user-facing mutations, exports, and authentication transitions should be written to `security_audit_events` without answers, tokens, filenames, or file contents.
 
-The application sets CSP, referrer, permissions, frame, and content-type response headers in `next.config.ts`. The file-content preview route has a separate restrictive policy.
+The Fastify server sets CSP, referrer, permissions, frame, and content-type response headers. The file-content preview route has a separate restrictive policy.
 
 ## Operations, backup, and recovery
 
@@ -411,7 +421,7 @@ If a credential or environment file is exposed, rotate the Supabase secret, Goog
 
 - **New Vite page:** use the React Router route tree in `src/` and keep browser code free of server credentials.
 - **New API route:** add a Fastify plugin under `backend/routes/`, register it in `backend/app.ts`, and cover its authorization and response contract with `fastify.inject()` tests.
-- **New UI:** read `design.md`, reuse `components/ui`, import icons through `components/ui/icons.tsx`, and test all themes plus reduced motion.
+- **New UI:** read `design.md`, reuse `src/components/ui`, import icons through `src/components/ui/icons.tsx`, and test all themes plus reduced motion.
 - **New field:** update the versioned JSON form definition, survey type/defaults, adapter, validation schema, relevant section component, exports, and tests. Publish a new form version for deployed schema changes.
 - **New program:** update both `PROGRAMS` and `PROGRAM_FOLDER_MAP`, then verify grant validation, export filters, and Drive hierarchy naming.
 - **New persistence:** add a repository function and a new migration with RLS/grants/indexes; never query Supabase directly from a client component.
@@ -445,9 +455,9 @@ The outgoing maintainer should transfer these through approved secure channels, 
 
 Before accepting the handoff, the new owner should restore the project in a clean environment, run all quality gates, deploy, sign in as each role, save/submit a test response, upload/delete a test document, exercise scoped coordinator access, export data, and confirm backups can be restored.
 
-## Complete maintained-file inventory
+## Pre-migration file inventory (historical)
 
-This inventory covers every source, configuration, migration, test, and asset that belongs in the repository. It intentionally excludes regenerated or machine-local content: `.git/`, `.agents/`, `.next/`, `node_modules/`, `supabase/.temp/`, `next-env.d.ts`, `*.tsbuildinfo`, and secret `.env*` files other than `.env.example`.
+The inventory below describes the pre-migration application structure for historical context; the current build uses Vite and Fastify. It excludes generated and machine-local content such as `node_modules/`, `dist/`, `server-build/`, and secret `.env*` files other than `.env.example`.
 
 ### Root
 
@@ -466,7 +476,7 @@ This inventory covers every source, configuration, migration, test, and asset th
 | `package-lock.json`  | Reproducible npm dependency graph; update only through npm.                        |
 | `postcss.config.mjs` | Tailwind PostCSS plugin configuration.                                             |
 | `proxy.ts`           | Next.js 16 request proxy: optimistic auth, request guards, and coarse rate limits. |
-| `tsconfig.json`      | Strict TypeScript, App Router plugin, and `@/*` path alias configuration.          |
+| `tsconfig.json`      | Root TypeScript project configuration for the Vite app.                            |
 
 ### App pages and layouts
 
@@ -576,7 +586,6 @@ This inventory covers every source, configuration, migration, test, and asset th
 | `components/responses/ReadOnlyResponseDetails.tsx`         | Structured response rendering.                                        |
 | `components/responses/ResponseTable.tsx`                   | Responsive response data table and actions.                           |
 | `components/responses/ResponseWorkspace.tsx`               | Alumni/staff view/edit/save/submit workspace.                         |
-| `components/settings/ColorThemePreference.tsx`             | Blue/green/fuchsia/gray local palette setting.                        |
 | `components/settings/AuditLogSection.tsx`                  | Searchable, filterable, paginated admin activity log.                 |
 | `components/settings/InfoAccordion.tsx`                    | Settings help/info disclosure.                                        |
 | `components/settings/MotionPreference.tsx`                 | Local reduced-motion provider/control.                                |

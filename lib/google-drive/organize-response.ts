@@ -1,11 +1,11 @@
-import type { FormResponse } from "@/types";
+import type { FormResponse } from "../../types";
 
 import {
   getFormResponseDocuments,
   markResponseDriveOrganizationFailed,
   markResponseDriveOrganizationStarted,
   markResponseDriveOrganized,
-} from "@/lib/repositories/form-responses.repository";
+} from "../repositories/form-responses.repository";
 
 import { getResponseFolder } from "./response-folders";
 import { runDriveOrganization } from "./organization-lifecycle";

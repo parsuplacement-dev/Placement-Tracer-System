@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { FcGoogle } from "react-icons/fc";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "../components/ui/button";
 import {
   LuChevronRight,
   LuBookOpen,
@@ -14,9 +14,9 @@ import {
   LuGraduationCap,
   LuShieldCheck,
   LuUsersRound,
-} from "@/components/ui/icons";
+} from "../components/ui/icons";
 
-import Modal, { ModalNotice } from "@/components/ui/Modal";
+import Modal, { ModalNotice } from "../components/ui/Modal";
 
 const tracerBenefits = [
   {
