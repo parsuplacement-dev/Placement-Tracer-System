@@ -5,6 +5,7 @@ process.env.SUPABASE_URL ??= "http://127.0.0.1:54321";
 process.env.SUPABASE_PUBLISHABLE_KEY ??= "test-public-key";
 
 const { buildApi } = await import("./app.ts");
+const { frontendOrigin } = await import("./auth/session.ts");
 const app = buildApi({ logger: false });
 
 before(async () => {
@@ -16,6 +17,26 @@ after(async () => {
 });
 
 describe("API foundation", () => {
+  it("uses PUBLIC_APP_URL as the redirect origin", () => {
+    const previousPublicUrl = process.env.PUBLIC_APP_URL;
+    const previousVercel = process.env.VERCEL;
+    const previousVercelUrl = process.env.VERCEL_URL;
+    process.env.PUBLIC_APP_URL = "https://app.example.test/base-path";
+    process.env.VERCEL = "1";
+    process.env.VERCEL_URL = "deployment.example.vercel.app";
+
+    try {
+      assert.equal(frontendOrigin(), "https://app.example.test");
+    } finally {
+      if (previousPublicUrl === undefined) delete process.env.PUBLIC_APP_URL;
+      else process.env.PUBLIC_APP_URL = previousPublicUrl;
+      if (previousVercel === undefined) delete process.env.VERCEL;
+      else process.env.VERCEL = previousVercel;
+      if (previousVercelUrl === undefined) delete process.env.VERCEL_URL;
+      else process.env.VERCEL_URL = previousVercelUrl;
+    }
+  });
+
   it("exposes a health endpoint", async () => {
     const response = await app.inject({ method: "GET", url: "/api/health" });
 

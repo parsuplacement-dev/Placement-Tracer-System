@@ -138,7 +138,7 @@ Copy `.env.example` to `.env` and fill in the values. Environment files are igno
 | `SUPABASE_URL`                |   Yes    | Supabase project API URL.                                                                               |
 | `SUPABASE_PUBLISHABLE_KEY`    |   Yes    | Server-side session client key used by the Fastify API.                                                 |
 | `SUPABASE_SECRET_KEY`         |   Yes    | Server-only privileged database key. Never expose with `VITE_`.                                         |
-| `PUBLIC_APP_URL`              |    No    | Canonical frontend origin; on Vercel, unset previews use the deployment URL.                            |
+| `PUBLIC_APP_URL`              |   Yes    | Canonical frontend origin used for OAuth callbacks and post-sign-in redirects.                          |
 | `CORS_ORIGINS`                |    No    | Additional exact origins; Vercel deployment and production URLs are included automatically.             |
 | `GOOGLE_DRIVE_CLIENT_ID`      |   Yes    | OAuth client used to authorize Drive access.                                                            |
 | `GOOGLE_DRIVE_CLIENT_SECRET`  |   Yes    | Server-only OAuth client secret.                                                                        |
@@ -242,7 +242,7 @@ npm audit --omit=dev
 On Vercel, the deployment serves Vite's `dist/` output statically and runs Fastify through `api/[...path].ts`; `vercel.json` configures the build and client-side route fallback. Vite assets, including `public/sw.js`, are served by the CDN. For standalone hosting, run `npm run build` to generate both the Vite assets and backend runtime modules, then start `server.local.ts` with Node.js 24. No separate frontend/API origin is required.
 
 1. Keep the Vercel Node.js runtime on 24.x and configure the required environment variables from the table above in the correct Vercel environments.
-2. Set `PUBLIC_APP_URL` to the canonical production origin. For previews, leave it unset so the API uses `VERCEL_URL`, or set a preview-specific origin.
+2. Set `PUBLIC_APP_URL` in every Vercel environment to the intended canonical origin. Use the stable production URL for production and an explicitly allowed preview origin for preview deployments.
 3. Add any custom domain origins to `CORS_ORIGINS`; Vercel deployment and production URLs are allowed automatically. Same-origin API calls do not require a separate API domain.
 4. In Supabase Auth URL Configuration, allow the production and intended preview URLs ending in `/api/auth/google/callback`.
 5. Keep Supabase service credentials and Google Drive secrets in Vercel's encrypted environment variables, never in `VITE_` variables.

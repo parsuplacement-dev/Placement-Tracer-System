@@ -260,14 +260,8 @@ export async function getApiAuthUser(
   }
 }
 
-export function frontendOrigin(request: FastifyRequest) {
+export function frontendOrigin() {
   const configured = process.env.PUBLIC_APP_URL?.trim();
-  if (configured) return new URL(configured).origin;
-  const deploymentHost =
-    process.env.VERCEL === "1" ? process.env.VERCEL_URL : undefined;
-  const host = deploymentHost ?? request.headers.host;
-  if (!host)
-    throw new Error("PUBLIC_APP_URL is required when Host is unavailable");
-  const protocol = process.env.VERCEL === "1" ? "https" : request.protocol;
-  return `${protocol}://${host}`;
+  if (!configured) throw new Error("PUBLIC_APP_URL is required");
+  return new URL(configured).origin;
 }

@@ -35,10 +35,7 @@ function authRoutes(): FastifyPluginAsync {
     app.get("/google", async (request, reply) => {
       try {
         const client = createSessionClient(request, reply);
-        const callback = new URL(
-          "/api/auth/google/callback",
-          frontendOrigin(request),
-        );
+        const callback = new URL("/api/auth/google/callback", frontendOrigin());
         const { data, error } = await client.auth.signInWithOAuth({
           provider: "google",
           options: {
@@ -52,18 +49,14 @@ function authRoutes(): FastifyPluginAsync {
         return reply.redirect(data.url);
       } catch (error) {
         request.log.error({ err: error }, "Failed to start Google sign-in");
-        return reply.redirect(
-          `${frontendOrigin(request)}/signin?error=oauth_failed`,
-        );
+        return reply.redirect(`${frontendOrigin()}/signin?error=oauth_failed`);
       }
     });
 
     app.get("/google/callback", async (request, reply) => {
       const query = request.query as { code?: string };
       if (!query.code) {
-        return reply.redirect(
-          `${frontendOrigin(request)}/signin?error=oauth_failed`,
-        );
+        return reply.redirect(`${frontendOrigin()}/signin?error=oauth_failed`);
       }
 
       try {
@@ -85,12 +78,10 @@ function authRoutes(): FastifyPluginAsync {
           : user.role === ROLES.ALUMNI
             ? "/alumni"
             : "/admin";
-        return reply.redirect(`${frontendOrigin(request)}${destination}`);
+        return reply.redirect(`${frontendOrigin()}${destination}`);
       } catch (error) {
         request.log.error({ err: error }, "Google OAuth callback failed");
-        return reply.redirect(
-          `${frontendOrigin(request)}/signin?error=oauth_failed`,
-        );
+        return reply.redirect(`${frontendOrigin()}/signin?error=oauth_failed`);
       }
     });
 
@@ -258,7 +249,7 @@ function authRoutes(): FastifyPluginAsync {
 
     app.get("/session-expired", async (request, reply) => {
       clearSessionCookie(reply);
-      return reply.redirect(`${frontendOrigin(request)}/signin`);
+      return reply.redirect(`${frontendOrigin()}/signin`);
     });
   };
 }
