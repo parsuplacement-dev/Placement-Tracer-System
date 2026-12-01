@@ -1,8 +1,11 @@
-
 import { Button } from "../ui/button";
 
 import { useEffect, useState } from "react";
-import { AdminResponseFilters, AdminResponseSummary, Survey } from "../../../types";
+import {
+  AdminResponseFilters,
+  AdminResponseSummary,
+  Survey,
+} from "../../../types";
 import ManualResponseEditor from "../admin/responses/ManualResponseEditor";
 import ReadOnlyResponseDetails, {
   TracerResponseModalHeader,
@@ -18,7 +21,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
   TableHeader,
   TableRow,
 } from "../ui/table";
@@ -385,25 +387,24 @@ export default function ResponseTable({
               >
                 Drive
               </SortableTableHead>
-              <TableHead className="text-center">Menu</TableHead>
             </TableRow>
           </TableHeader>
         )}
         <TableBody aria-busy={loading}>
           {loading ? (
             <TableContentState
-              colSpan={7}
+              colSpan={6}
               loadingMessage="Loading responses..."
             />
           ) : error ? (
             <TableContentState
-              colSpan={7}
+              colSpan={6}
               error={error}
               retryLabel="Refresh responses"
               onRetry={() => setReloadKey((current) => current + 1)}
             />
           ) : totalRows === 0 ? (
-            <TableContentState colSpan={7}>
+            <TableContentState colSpan={6}>
               <div className="text-center text-muted-foreground">
                 {Object.values(filters).some(Boolean) ? (
                   <>
@@ -524,69 +525,60 @@ export default function ResponseTable({
                   </span>
                 </TableCell>
 
-                <TableCell>
-                  <div className="flex justify-center">
-                    <TableActionMenu
-                      label={`Actions for ${formatFullName(response)}`}
-                      items={[
-                        ...(response.driveOrganizationStatus !== "organized"
-                          ? [
-                              {
-                                label: "Retry Drive Organization",
-                                variant: "secondary" as const,
-                                disabled: organizingResponseId !== null,
-                                icon: (
-                                  <LuRefreshCw
-                                    aria-hidden="true"
-                                    size={16}
-                                    className={
-                                      organizingResponseId === response.id
-                                        ? "animate-spin"
-                                        : undefined
-                                    }
-                                  />
-                                ),
-                                onSelect: () =>
-                                  void retryDriveOrganization(response.id),
-                              },
-                            ]
-                          : []),
-                        {
-                          label:
-                            response.source === "admin_import"
-                              ? "Edit Response"
-                              : "View Response",
-                          icon:
-                            response.source === "admin_import" ? (
-                              <LuPencil aria-hidden="true" size={16} />
-                            ) : (
-                              <LuEye aria-hidden="true" size={16} />
+                <TableActionMenu
+                  label={`Actions for ${formatFullName(response)}`}
+                  items={[
+                    ...(response.driveOrganizationStatus !== "organized"
+                      ? [
+                          {
+                            label: "Retry Drive Organization",
+                            variant: "secondary" as const,
+                            disabled: organizingResponseId !== null,
+                            icon: (
+                              <LuRefreshCw
+                                aria-hidden="true"
+                                size={16}
+                                className={
+                                  organizingResponseId === response.id
+                                    ? "animate-spin"
+                                    : undefined
+                                }
+                              />
                             ),
-                          onSelect: () => setSelectedSurveyId(response.id),
-                        },
-                        ...(response.studyStatus === "open"
-                          ? [
-                              {
-                                label: "Delete Response",
-                                variant: "destructive" as const,
-                                disabled: isDeleting,
-                                icon: (
-                                  <LuTrash2
-                                    aria-hidden="true"
-                                    size={16}
-                                  />
-                                ),
-                                onSelect: () => {
-                                  setSurveyToDelete(response.id);
-                                  setShowDeleteModal(true);
-                                },
-                              },
-                            ]
-                          : []),
-                      ]}
-                    />
-                  </div>
-                </TableCell>
+                            onSelect: () =>
+                              void retryDriveOrganization(response.id),
+                          },
+                        ]
+                      : []),
+                    {
+                      label:
+                        response.source === "admin_import"
+                          ? "Edit Response"
+                          : "View Response",
+                      icon:
+                        response.source === "admin_import" ? (
+                          <LuPencil aria-hidden="true" size={16} />
+                        ) : (
+                          <LuEye aria-hidden="true" size={16} />
+                        ),
+                      onSelect: () => setSelectedSurveyId(response.id),
+                    },
+                    ...(response.studyStatus === "open"
+                      ? [
+                          {
+                            label: "Delete Response",
+                            variant: "destructive" as const,
+                            disabled: isDeleting,
+                            icon: <LuTrash2 aria-hidden="true" size={16} />,
+                            onSelect: () => {
+                              setSurveyToDelete(response.id);
+                              setShowDeleteModal(true);
+                            },
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
               </TableRow>
             ))
           )}

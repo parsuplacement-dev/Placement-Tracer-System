@@ -3,7 +3,6 @@ import { TableSkeletonRows } from "../../ui/table-content-state";
 import {
   LuChevronRight,
   LuCloudUpload,
-  LuEllipsisVertical,
   LuExternalLink,
   LuFileText,
   LuFolder,
@@ -21,6 +20,7 @@ import {
 } from "../../ui/icons";
 
 import { Button } from "../../ui/button";
+import { TableActionMenu } from "../../ui/table-action-menu";
 import { Checkbox } from "../../ui/checkbox";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -195,7 +195,7 @@ export default function DriveFileBrowser() {
   const [moveBrowser, setMoveBrowser] = useState<FolderPayload | null>(null);
   const [moveAdminRootId, setMoveAdminRootId] = useState("");
   const [loadingDestinations, setLoadingDestinations] = useState(false);
-  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+
   const [infoItem, setInfoItem] = useState<DriveBrowserItem | null>(null);
   const [deletingItems, setDeletingItems] = useState<DriveBrowserItem[]>([]);
   const [mutating, setMutating] = useState(false);
@@ -251,19 +251,6 @@ export default function DriveFileBrowser() {
       latestRequestIdRef.current += 1;
     };
   }, [showToast]);
-
-  useEffect(() => {
-    if (!activeMenuId) return;
-
-    function closeMenu(event: MouseEvent) {
-      if (!(event.target as Element).closest("[data-file-menu]")) {
-        setActiveMenuId(null);
-      }
-    }
-
-    window.addEventListener("mousedown", closeMenu);
-    return () => window.removeEventListener("mousedown", closeMenu);
-  }, [activeMenuId]);
 
   const loadFiles = useCallback(
     async ({
@@ -853,7 +840,7 @@ export default function DriveFileBrowser() {
               containerClassName="w-full"
               rowClassName={`w-full items-center gap-3 px-5 py-4 ${
                 canUpload
-                  ? "grid-cols-[auto_auto_minmax(0,1fr)_auto] lg:grid-cols-[auto_auto_minmax(0,1fr)_7rem_9rem_11rem_auto]"
+                  ? "grid-cols-[auto_auto_minmax(0,1fr)] lg:grid-cols-[auto_auto_minmax(0,1fr)_7rem_9rem_11rem]"
                   : "grid-cols-[auto_auto_minmax(0,1fr)] lg:grid-cols-[auto_auto_minmax(0,1fr)_7rem_9rem_11rem]"
               }`}
               rowsClassName="divide-y divide-border"
@@ -966,9 +953,9 @@ export default function DriveFileBrowser() {
                   }}
                   className={`group/file-row relative grid w-full cursor-pointer items-center gap-3 px-5 py-4 text-left transition-colors duration-200 hover:bg-data-hover last:rounded-b-[calc(var(--radius-3xl)-1px)] ${
                     canUpload
-                      ? "grid-cols-[auto_auto_minmax(0,1fr)_auto] lg:grid-cols-[auto_auto_minmax(0,1fr)_7rem_9rem_11rem_auto]"
+                      ? "grid-cols-[auto_auto_minmax(0,1fr)] lg:grid-cols-[auto_auto_minmax(0,1fr)_7rem_9rem_11rem]"
                       : "grid-cols-[auto_auto_minmax(0,1fr)] lg:grid-cols-[auto_auto_minmax(0,1fr)_7rem_9rem_11rem]"
-                  } ${activeMenuId === item.id ? "z-60" : "z-0"}`}
+                  } z-0`}
                 >
                   {canUpload ? (
                     <Checkbox
@@ -1037,82 +1024,35 @@ export default function DriveFileBrowser() {
                       : "—"}
                   </span>
                   {canUpload && (
-                    <div
-                      data-file-menu
-                      onClick={(event) => event.stopPropagation()}
-                      className={`relative flex shrink-0 items-center ${
-                        activeMenuId === item.id ? "z-60" : "z-10"
-                      }`}
-                    >
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() =>
-                          setActiveMenuId((current) =>
-                            current === item.id ? null : item.id,
-                          )
-                        }
-                        aria-label={`Open menu for ${item.name}`}
-                        aria-expanded={activeMenuId === item.id}
-                        className="text-muted-foreground hover:bg-card hover:text-foreground aria-expanded:bg-card aria-expanded:text-foreground"
-                      >
-                        <LuEllipsisVertical size={18} />
-                      </Button>
-                      {activeMenuId === item.id && (
-                        <div className="absolute top-[calc(100%+0.25rem)] right-0 z-60 w-44 overflow-hidden rounded-xl border border-border bg-card p-2 shadow-xl">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="menu"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              setRenameValue(item.name);
-                              setRenamingItem(item);
-                            }}
-                          >
-                            <LuPencil size={15} />
-                            Rename
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="menu"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              void openMoveDialog([item]);
-                            }}
-                          >
-                            <LuChevronRight size={15} />
-                            Move
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="menu"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              setInfoItem(item);
-                            }}
-                          >
-                            <LuInfo size={15} />
-                            Info
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="destructive"
-                            size="menu"
-                            onClick={() => {
-                              setActiveMenuId(null);
-                              setDeletingItems([item]);
-                            }}
-                          >
-                            <LuTrash2 size={15} />
-                            Delete
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+                    <TableActionMenu
+                      label={`Actions for ${item.name}`}
+                      items={[
+                        {
+                          label: "Rename",
+                          icon: <LuPencil aria-hidden="true" size={15} />,
+                          onSelect: () => {
+                            setRenameValue(item.name);
+                            setRenamingItem(item);
+                          },
+                        },
+                        {
+                          label: "Move",
+                          icon: <LuChevronRight aria-hidden="true" size={15} />,
+                          onSelect: () => void openMoveDialog([item]),
+                        },
+                        {
+                          label: "Info",
+                          icon: <LuInfo aria-hidden="true" size={15} />,
+                          onSelect: () => setInfoItem(item),
+                        },
+                        {
+                          label: "Delete",
+                          icon: <LuTrash2 aria-hidden="true" size={15} />,
+                          variant: "destructive",
+                          onSelect: () => setDeletingItems([item]),
+                        },
+                      ]}
+                    />
                   )}
                 </div>
               ))}

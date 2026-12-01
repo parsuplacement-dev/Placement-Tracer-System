@@ -1,4 +1,3 @@
-
 import { Button } from "../../ui/button";
 import { TableActionMenu } from "../../ui/table-action-menu";
 
@@ -17,7 +16,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableHead,
   TableHeader,
   TableRow,
 } from "../../ui/table";
@@ -429,8 +427,6 @@ export default function AccountsTable({
               >
                 Updated
               </SortableTableHead>
-
-              <TableHead className="text-center">Menu</TableHead>
             </TableRow>
           </TableHeader>
         )}
@@ -438,18 +434,18 @@ export default function AccountsTable({
         <TableBody aria-busy={loading}>
           {loading ? (
             <TableContentState
-              colSpan={7}
+              colSpan={6}
               loadingMessage="Loading accounts..."
             />
           ) : error ? (
             <TableContentState
-              colSpan={7}
+              colSpan={6}
               error={error}
               retryLabel="Refresh accounts"
               onRetry={() => setReloadKey((current) => current + 1)}
             />
           ) : totalRows === 0 ? (
-            <TableContentState colSpan={7}>
+            <TableContentState colSpan={6}>
               <div className="text-center text-muted-foreground">
                 No accounts found.
               </div>
@@ -563,117 +559,86 @@ export default function AccountsTable({
                   })}
                 </TableCell>
 
-                <TableCell>
-                  <div className="flex justify-center">
-                    <TableActionMenu
-                      label={`Actions for ${account.name}`}
-                      items={[
-                        {
-                          label: "View Account",
-                          icon: <LuEye aria-hidden="true" size={16} />,
-                          onSelect: () => openAccount(account),
-                        },
-                        ...(account.id !== currentUserId
-                          ? account.role === ROLES.ALUMNI
-                            ? [
-                                {
-                                  label: "Promote to Admin",
-                                  icon: (
-                                    <LuShieldCheck
-                                      aria-hidden="true"
-                                      size={16}
-                                    />
+                <TableActionMenu
+                  label={`Actions for ${account.name}`}
+                  items={[
+                    {
+                      label: "View Account",
+                      icon: <LuEye aria-hidden="true" size={16} />,
+                      onSelect: () => openAccount(account),
+                    },
+                    ...(account.id !== currentUserId
+                      ? account.role === ROLES.ALUMNI
+                        ? [
+                            {
+                              label: "Promote to Admin",
+                              icon: (
+                                <LuShieldCheck aria-hidden="true" size={16} />
+                              ),
+                              variant: "success" as const,
+                              onSelect: () =>
+                                openRoleConfirmation(account, ROLES.ADMIN),
+                            },
+                            {
+                              label: "Promote to Coordinator",
+                              icon: (
+                                <LuShieldCheck aria-hidden="true" size={16} />
+                              ),
+                              variant: "secondary" as const,
+                              onSelect: () =>
+                                openRoleConfirmation(
+                                  account,
+                                  ROLES.COORDINATOR,
+                                ),
+                            },
+                          ]
+                        : account.role === ROLES.COORDINATOR
+                          ? [
+                              {
+                                label: "Manage Coordinator Access",
+                                icon: (
+                                  <LuShieldCheck aria-hidden="true" size={16} />
+                                ),
+                                variant: "secondary" as const,
+                                onSelect: () =>
+                                  openRoleConfirmation(
+                                    account,
+                                    ROLES.COORDINATOR,
                                   ),
-                                  variant: "success" as const,
-                                  onSelect: () =>
-                                    openRoleConfirmation(account, ROLES.ADMIN),
-                                },
-                                {
-                                  label: "Promote to Coordinator",
-                                  icon: (
-                                    <LuShieldCheck
-                                      aria-hidden="true"
-                                      size={16}
-                                    />
-                                  ),
-                                  variant: "secondary" as const,
-                                  onSelect: () =>
-                                    openRoleConfirmation(
-                                      account,
-                                      ROLES.COORDINATOR,
-                                    ),
-                                },
-                              ]
-                            : account.role === ROLES.COORDINATOR
-                              ? [
-                                  {
-                                    label: "Manage Coordinator Access",
-                                    icon: (
-                                      <LuShieldCheck
-                                        aria-hidden="true"
-                                        size={16}
-                                      />
-                                    ),
-                                    variant: "secondary" as const,
-                                    onSelect: () =>
-                                      openRoleConfirmation(
-                                        account,
-                                        ROLES.COORDINATOR,
-                                      ),
-                                  },
-                                  {
-                                    label: "Promote to Admin",
-                                    icon: (
-                                      <LuShieldCheck
-                                        aria-hidden="true"
-                                        size={16}
-                                      />
-                                    ),
-                                    variant: "success" as const,
-                                    onSelect: () =>
-                                      openRoleConfirmation(
-                                        account,
-                                        ROLES.ADMIN,
-                                      ),
-                                  },
-                                  {
-                                    label: "Demote to Alumni",
-                                    icon: (
-                                      <LuShieldCheck
-                                        aria-hidden="true"
-                                        size={16}
-                                      />
-                                    ),
-                                    variant: "destructive" as const,
-                                    onSelect: () =>
-                                      openRoleConfirmation(
-                                        account,
-                                        ROLES.ALUMNI,
-                                      ),
-                                  },
-                                ]
-                              : [
-                                  {
-                                    label: "Demote to Alumni",
-                                    icon: (
-                                      <LuShieldCheck
-                                        aria-hidden="true"
-                                        size={16}
-                                      />
-                                    ),
-                                    variant: "destructive" as const,
-                                    onSelect: () =>
-                                      openRoleConfirmation(
-                                        account,
-                                        ROLES.ALUMNI,
-                                      ),
-                                  },
-                                ]
-                          : []),
-                      ]}
-                    />
-                  </div>
-                </TableCell>
+                              },
+                              {
+                                label: "Promote to Admin",
+                                icon: (
+                                  <LuShieldCheck aria-hidden="true" size={16} />
+                                ),
+                                variant: "success" as const,
+                                onSelect: () =>
+                                  openRoleConfirmation(account, ROLES.ADMIN),
+                              },
+                              {
+                                label: "Demote to Alumni",
+                                icon: (
+                                  <LuShieldCheck aria-hidden="true" size={16} />
+                                ),
+                                variant: "destructive" as const,
+                                onSelect: () =>
+                                  openRoleConfirmation(account, ROLES.ALUMNI),
+                              },
+                            ]
+                          : [
+                              {
+                                label: "Demote to Alumni",
+                                icon: (
+                                  <LuShieldCheck aria-hidden="true" size={16} />
+                                ),
+                                variant: "destructive" as const,
+                                onSelect: () =>
+                                  openRoleConfirmation(account, ROLES.ALUMNI),
+                              },
+                            ]
+                      : []),
+                  ]}
+                />
               </TableRow>
             ))
           )}

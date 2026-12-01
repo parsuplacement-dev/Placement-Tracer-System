@@ -1,4 +1,3 @@
-
 import { SearchInput } from "../components/ui/search-input";
 
 import { Button } from "../components/ui/button";
@@ -7,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   LuFilterX,
+  LuSettings2,
   LuPencil,
   LuPlus,
   LuRefreshCw,
@@ -26,9 +26,13 @@ import { AdminResponseFilters, StudyPeriodSummary } from "../../types";
 function ResponseSearchField({
   initialValue,
   onChange,
+  filtersOpen,
+  onToggleFilters,
 }: {
   initialValue: string;
   onChange: (value: string) => void;
+  filtersOpen: boolean;
+  onToggleFilters: () => void;
 }) {
   const [value, setValue] = useState(initialValue);
   const debouncedValue = useDebouncedValue(value, 200);
@@ -38,16 +42,32 @@ function ResponseSearchField({
   }, [debouncedValue, initialValue, onChange]);
 
   return (
-    <label className="relative flex w-full flex-col xl:col-span-2">
+    <label className="relative flex min-w-0 flex-1 flex-col">
       <span className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         Search responses
       </span>
-      <SearchInput
-        maxLength={100}
-        placeholder="Name, email, or program"
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-      />
+      <div className="relative">
+        <SearchInput
+          maxLength={100}
+          placeholder="Name, email, or program"
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          className="pr-12"
+        />
+        <button
+          type="button"
+          onClick={onToggleFilters}
+          aria-label={filtersOpen ? "Hide filters" : "Show filters"}
+          aria-expanded={filtersOpen}
+          className={`absolute right-2 top-1/2 z-10 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            filtersOpen
+              ? "bg-primary/10 text-primary hover:bg-primary/15"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+        >
+          <LuSettings2 size={16} />
+        </button>
+      </div>
     </label>
   );
 }
@@ -67,6 +87,7 @@ export default function ResponsesPage() {
   const [deletingDraft, setDeletingDraft] = useState(false);
   const [showManualResponse, setShowManualResponse] = useState(false);
   const [tableKey, setTableKey] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [refreshOnCooldown, setRefreshOnCooldown] = useState(false);
   const refreshCooldownRef = useRef<number | null>(null);
   const parsedPage = Number(searchParams.get("page") ?? "1");
@@ -259,11 +280,7 @@ export default function ResponsesPage() {
               disabled={!studiesLoaded}
               className="flex-1 md:flex-none"
             >
-              {manualDraftId ? (
-                <LuPencil size={16} />
-              ) : (
-                <LuPlus size={16} />
-              )}
+              {manualDraftId ? <LuPencil size={16} /> : <LuPlus size={16} />}
               {manualDraftId ? "Edit Draft Response" : "Add Manual Response"}
             </Button>
             {manualDraftId && (
@@ -283,7 +300,7 @@ export default function ResponsesPage() {
       </header>
 
       <section className="rounded-3xl border border-border bg-card p-5 shadow-sm">
-        <div className="grid gap-2 md:gap-4 md:grid-cols-1 xl:grid-cols-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <ResponseSearchField
             key={searchValue}
             initialValue={searchValue}
@@ -293,80 +310,41 @@ export default function ResponsesPage() {
                 page: undefined,
               })
             }
+            filtersOpen={filtersOpen}
+            onToggleFilters={() => setFiltersOpen((open) => !open)}
           />
-
-          <SelectField
-            id="response-study-filter"
-            label="Academic year"
-            value={filters.studyPeriodId ?? ""}
-            onChange={(value) => setFilter("study", value)}
-            options={[
-              { value: "", label: "All academic years" },
-              ...studies.map((study) => ({
-                value: study.id,
-                label: `${study.academicYear} — ${study.title}`,
-              })),
-            ]}
-            placeholder="All academic years"
-          />
-
-          <SelectField
-            id="response-program-filter"
-            label="Program"
-            value={filters.program ?? ""}
-            onChange={(value) => setFilter("program", value)}
-            options={[
-              { value: "", label: "All programs" },
-              ...PROGRAMS.filter(
-                (program) =>
-                  !allowedProgramValues ||
-                  allowedProgramValues.includes(program.value),
-              ),
-            ]}
-            placeholder="All programs"
-          />
-
-          <SelectField
-            id="response-source-filter"
-            label="Source"
-            value={filters.source ?? ""}
-            onChange={(value) => setFilter("source", value)}
-            options={[
-              { value: "", label: "All sources" },
-              { value: "alumni", label: "Alumni submission" },
-              { value: "admin_import", label: "Manual entry" },
-            ]}
-            placeholder="All sources"
-          />
-
-          <SelectField
-            id="response-status-filter"
-            label="Status"
-            value={filters.status ?? ""}
-            onChange={(value) => setFilter("status", value)}
-            options={[
-              { value: "", label: "All statuses" },
-              { value: "draft", label: "Draft" },
-              { value: "submitted", label: "Submitted" },
-            ]}
-            placeholder="All statuses"
-          />
-
-          <SelectField
-            id="response-employment-filter"
-            label="Employment"
-            value={filters.employmentStatus ?? ""}
-            onChange={(value) => setFilter("employmentStatus", value)}
-            options={[
-              { value: "", label: "All employment statuses" },
-              { value: "Yes", label: "Employed" },
-              { value: "No", label: "Not currently employed" },
-              { value: "Never Employed", label: "Never employed" },
-            ]}
-            placeholder="All employment statuses"
-          />
-
-          <div className="col-span-1 flex flex-wrap items-end gap-2 md:gap-4 xl:col-span-2">
+          <div className="hidden shrink-0 items-center gap-2 sm:flex sm:translate-y-3">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={!hasFilters}
+              onClick={clearFilters}
+              className="whitespace-nowrap px-2"
+            >
+              <LuFilterX size={16} />
+              Clear filters
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={refreshResponses}
+              disabled={refreshOnCooldown}
+              aria-label="Refresh responses table"
+              title={
+                refreshOnCooldown
+                  ? "Refresh available again in 2 seconds"
+                  : "Refresh responses table"
+              }
+            >
+              <LuRefreshCw
+                size={16}
+                className={refreshOnCooldown ? "animate-spin" : undefined}
+              />
+            </Button>
+          </div>
+          <div className="flex w-full gap-2 sm:hidden">
             <Button
               type="button"
               variant="outline"
@@ -384,13 +362,13 @@ export default function ResponsesPage() {
               size="lg"
               onClick={refreshResponses}
               disabled={refreshOnCooldown}
+              className="min-w-32 flex-1"
               aria-label="Refresh responses table"
               title={
                 refreshOnCooldown
                   ? "Refresh available again in 2 seconds"
                   : "Refresh responses table"
               }
-              className="min-w-32 flex-1"
             >
               <LuRefreshCw
                 size={16}
@@ -400,6 +378,81 @@ export default function ResponsesPage() {
             </Button>
           </div>
         </div>
+
+        {filtersOpen && (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <SelectField
+              id="response-study-filter"
+              label="Academic year"
+              value={filters.studyPeriodId ?? ""}
+              onChange={(value) => setFilter("study", value)}
+              options={[
+                { value: "", label: "All academic years" },
+                ...studies.map((study) => ({
+                  value: study.id,
+                  label: `${study.academicYear} — ${study.title}`,
+                })),
+              ]}
+              placeholder="All academic years"
+            />
+
+            <SelectField
+              id="response-program-filter"
+              label="Program"
+              value={filters.program ?? ""}
+              onChange={(value) => setFilter("program", value)}
+              options={[
+                { value: "", label: "All programs" },
+                ...PROGRAMS.filter(
+                  (program) =>
+                    !allowedProgramValues ||
+                    allowedProgramValues.includes(program.value),
+                ),
+              ]}
+              placeholder="All programs"
+            />
+
+            <SelectField
+              id="response-source-filter"
+              label="Source"
+              value={filters.source ?? ""}
+              onChange={(value) => setFilter("source", value)}
+              options={[
+                { value: "", label: "All sources" },
+                { value: "alumni", label: "Alumni submission" },
+                { value: "admin_import", label: "Manual entry" },
+              ]}
+              placeholder="All sources"
+            />
+
+            <SelectField
+              id="response-status-filter"
+              label="Status"
+              value={filters.status ?? ""}
+              onChange={(value) => setFilter("status", value)}
+              options={[
+                { value: "", label: "All statuses" },
+                { value: "draft", label: "Draft" },
+                { value: "submitted", label: "Submitted" },
+              ]}
+              placeholder="All statuses"
+            />
+
+            <SelectField
+              id="response-employment-filter"
+              label="Employment"
+              value={filters.employmentStatus ?? ""}
+              onChange={(value) => setFilter("employmentStatus", value)}
+              options={[
+                { value: "", label: "All employment statuses" },
+                { value: "Yes", label: "Employed" },
+                { value: "No", label: "Not currently employed" },
+                { value: "Never Employed", label: "Never employed" },
+              ]}
+              placeholder="All employment statuses"
+            />
+          </div>
+        )}
       </section>
 
       <ResponseTable
