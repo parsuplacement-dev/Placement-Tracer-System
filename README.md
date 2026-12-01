@@ -1,8 +1,8 @@
 # Placement Tracer System
 
-Production-oriented graduate tracer study administration and alumni response system for the Partido State University Placement Unit. It is a Next.js 16 App Router application backed by Supabase Auth/PostgreSQL and Google Drive.
+Production-oriented graduate tracer study administration and alumni response system for the Partido State University Placement Unit. The application uses a Vite + React SPA and a Fastify API, backed by Supabase Auth/PostgreSQL and Google Drive. Next.js remains as a legacy rollback/reference app while the Vercel cutover is validated.
 
-This README is the operational and developer handoff document. The UI rules are in [`design.md`](design.md), the versioned database history is in [`supabase/migrations`](supabase/migrations), and the complete maintained-file inventory is at the end of this document.
+This README is the operational and developer handoff document. The UI rules are in [`docs/design.md`](docs/design.md), the versioned database history is in [`supabase/migrations`](supabase/migrations), and the complete maintained-file inventory is at the end of this document.
 
 ## What the system does
 
@@ -19,36 +19,17 @@ This README is the operational and developer handoff document. The UI rules are 
 
 ## PWA installation and caching
 
-The production app supports installation over HTTPS (or localhost). Open
-**Settings → Install app**, or use the browser's install menu. On iPhone/iPad,
-open the site in Safari and choose **Share → Add to Home Screen**.
-
-The manifest defines standalone launch, application icons, and the root start
-URL, where the existing session and role checks still apply. The service worker
-registers only in production and caches visited `/_next/static/` scripts, styles,
-and fonts (up to 160 assets). These content-addressed assets can be reused on
-repeat visits. Next.js already provides browser caching for production assets;
-installation itself does not speed up the initial download or database queries.
-Pages, React Server Component responses, APIs, authentication, and uploaded
-documents are never stored by the service worker. Records and submissions still
-require a connection. Offline navigation shows a static reconnect page; it does
-not provide offline form storage or submission.
-
-To verify, run `npm run build` and `npm start`, open localhost in a supported
-browser, and inspect Application → Manifest / Service Workers in developer tools.
-Install the app, revisit a page, then simulate offline mode and reload to check
-the reconnect page. Confirm Cache Storage contains only public static assets
-and `/offline.html`. Test sign-in/out and an app update while a tab remains open.
-The worker updates with normal browser lifecycle behavior; close existing tabs
-to activate a waiting worker. Bump the worker cache versions when changing the
-offline page or caching policy. Icon source is `public/Placement Unit.svg`; PNG
-variants include 192px, 512px, a safe-area maskable icon, and a 180px Apple icon.
+The Vite frontend includes the install manifest and offline reconnect behavior.
+Production pages are not cached as application data; only static assets are reused
+offline. The legacy Next.js app remains available as a rollback/reference app.
 
 ## Technology and runtime
 
 | Area              | Implementation                                                                |
 | ----------------- | ----------------------------------------------------------------------------- |
-| Web framework     | Next.js `16.2.9`, App Router, React `19.2.4`, TypeScript 5                    |
+| Frontend          | Vite + React `19.2.4`, TypeScript 5; client-side routes for all 16 UI pages  |
+| API               | Fastify 5; all 54 discovered API method declarations are registered           |
+| Legacy reference  | Next.js `16.2.9`; retained temporarily for rollback and comparison             |
 | Styling           | Tailwind CSS 4, semantic CSS variables, Base UI, shadcn configuration         |
 | Forms             | React Hook Form and Zod                                                       |
 | Server data       | Supabase PostgreSQL through a server-only service credential                  |
@@ -58,26 +39,26 @@ variants include 192px, 512px, a safe-area maskable icon, and a 180px Apple icon
 | Charts and motion | Recharts, Motion, AnimateIcons/Lucide mapping                                 |
 | Tests             | Node's built-in test runner                                                   |
 
-Minimum supported Node.js version is **20.9**. Use the lockfile and `npm ci` for reproducible installs.
+Use Node.js **22.12 or newer**. This supports the current Vite toolchain and the Node.js type-stripping test/dev scripts. Use the lockfile and `npm ci` for reproducible installs.
 
 ## Architecture
 
 ```text
-Browser
-  -> proxy.ts: optimistic cookie check, origin/body guards, coarse rate limits
-  -> App Router pages and route handlers
-       -> lib/auth: verified user and role/scope authorization
-       -> lib/repositories: all Supabase persistence
-       -> lib/forms: definition adapter, validation, lifecycle rules
-       -> lib/google-drive: managed folders, uploads, index, cleanup
-  -> Supabase Auth + PostgreSQL             Google Drive
-       identity, roles, answers,             uploaded documents and
-       indexes, audit/lifecycle state         managed file hierarchy
+Local development:
+Vite + React browser app (port 5173)
+  -> /api dev proxy -> Fastify API (port 3001)
+       -> lib/auth + lib/repositories -> Supabase Auth/PostgreSQL
+       -> lib/forms + lib/google-drive -> Google Drive
+
+Vercel:
+one Fastify function (server.ts)
+  -> /api routes + built Vite SPA assets and deep-link fallback
+       -> Supabase Auth/PostgreSQL and Google Drive
 ```
 
-`proxy.ts` is deliberately an optimistic edge guard, not the authorization boundary. Every protected page and API handler verifies the current user again, and API handlers enforce role and organizational scope before reading or mutating data.
+The Vite SPA contains all 16 discovered UI destinations, and Fastify implements the 54 effective HTTP methods found across the legacy API route inventory. The SPA does not hand unported requests to Next.js. The root `server.ts` entry is the Vercel Fastify function: it serves the API, built `dist/` assets, and the client-side route fallback from one origin. `npm run dev` starts the local Fastify API and Vite dev server; `npm run dev:legacy` starts the temporary Next.js reference app separately.
 
-The `app` directory is routing only. Reusable UI lives in `components`, domain and infrastructure code lives in `lib`, shared contracts live in `types`, and all database changes are append-only SQL migrations.
+Fastify is the authorization boundary for the Vite application. Client session checks control presentation only; protected API operations verify identity, role, and organizational scope server-side. `proxy.ts` and the Next.js `app` directory are retained only for legacy rollback/reference.
 
 ### Roles and access
 
@@ -137,16 +118,18 @@ cd Tracer-System
 npm ci
 ```
 
-Copy `.env.example` to `.env.local` and fill in the values. Environment files are ignored by Git; never commit them.
+Copy `.env.example` to `.env` and fill in the values. Environment files are ignored by Git; never commit them.
 
 | Variable                      | Required | Purpose                                                                                                 |
 | ----------------------------- | :------: | ------------------------------------------------------------------------------------------------------- |
 | `SUPABASE_URL`                |   Yes    | Supabase project API URL.                                                                               |
-| `SUPABASE_PUBLISHABLE_KEY`    |   Yes    | Server-side session client key used with Supabase SSR cookies.                                          |
-| `SUPABASE_SECRET_KEY`         |   Yes    | Server-only privileged database key. Never expose with `NEXT_PUBLIC_`.                                  |
+| `SUPABASE_PUBLISHABLE_KEY`    |   Yes    | Server-side session client key used by the Fastify API.                                                 |
+| `SUPABASE_SECRET_KEY`         |   Yes    | Server-only privileged database key. Never expose with `VITE_`.                                         |
+| `PUBLIC_APP_URL`              |   No     | Canonical frontend origin; on Vercel, unset previews use the deployment URL.                             |
+| `CORS_ORIGINS`                |   No     | Additional exact origins; Vercel deployment and production URLs are included automatically.             |
 | `GOOGLE_DRIVE_CLIENT_ID`      |   Yes    | OAuth client used to authorize Drive access.                                                            |
 | `GOOGLE_DRIVE_CLIENT_SECRET`  |   Yes    | Server-only OAuth client secret.                                                                        |
-| `GOOGLE_DRIVE_REDIRECT_URI`   |   Yes    | Exact Drive callback, normally `http://localhost:3000/api/auth/google-drive/callback` locally.          |
+| `GOOGLE_DRIVE_REDIRECT_URI`   |   Local  | Exact Drive callback, normally `http://localhost:3001/api/auth/google-drive/callback` locally.          |
 | `GOOGLE_DRIVE_REFRESH_TOKEN`  |   Yes    | Long-lived token used by the server's Drive client.                                                     |
 | `GOOGLE_DRIVE_ROOT_FOLDER_ID` |   Yes    | ID of the root folder managed by this application.                                                      |
 | `TRUST_PROXY_HEADERS`         |    No    | Set only behind a trusted proxy that overwrites forwarded IP headers. Vercel is detected automatically. |
@@ -177,15 +160,15 @@ Test migration changes against a disposable project before production. Never edi
 
 1. Enable Google in Supabase Authentication and supply the Google OAuth client ID/secret requested there.
 2. Add the Supabase-provided provider callback URL to the OAuth client's authorized redirect URIs in Google Cloud.
-3. In Supabase URL Configuration, set the production Site URL and allow `http://localhost:3000/api/auth/google/callback` plus the production equivalent.
+3. In Supabase URL Configuration, set the production Site URL and allow `http://localhost:5173/api/auth/google/callback` plus the production and preview equivalents used for sign-in.
 4. Sign-in accepts personal and university Google accounts; the application does not restrict email domains.
 
 ### 5. Authorize Google Drive
 
 1. Enable the Google Drive API and configure an OAuth client whose exact callback matches `GOOGLE_DRIVE_REDIRECT_URI`.
 2. Start the application on a loopback host.
-3. Visit `/api/auth/google-drive`. This setup endpoint intentionally rejects non-loopback hosts.
-4. Complete consent, copy the returned refresh token into `.env.local`, and restart the server.
+3. Visit `http://localhost:3001/api/auth/google-drive`. This setup endpoint intentionally rejects non-loopback hosts.
+4. Complete consent, copy the returned refresh token into `.env`, and restart the API.
 5. Ensure the consenting Google account can edit `GOOGLE_DRIVE_ROOT_FOLDER_ID`.
 
 Do not expose the Drive setup route through a tunnel. Store the production refresh token in the hosting provider's encrypted environment settings.
@@ -202,21 +185,31 @@ where lower(email) = lower('administrator@parsu.edu.ph');
 
 Verify that exactly one intended row changed. Future roles and coordinator grants must be managed through `/admin/accounts`.
 
-### 7. Run the application
+### 7. Run the migration stack
+
+Start the Fastify API and Vite frontend:
 
 ```sh
 npm run dev
 ```
 
-Open `http://localhost:3000`. The first admin should create a study, initialize the Drive hierarchy if prompted, and open the study before alumni can respond.
+Open `http://localhost:5173`. The Vite app proxies `/api` requests to Fastify on port 3001. Start the legacy Next.js app separately with `npm run dev:legacy` only when you need its rollback/reference UI.
 
 ## Commands
 
 | Command                    | Purpose                                                            |
 | -------------------------- | ------------------------------------------------------------------ |
-| `npm run dev`              | Start the Next.js development server.                              |
-| `npm run build`            | Create and type-check the production build.                        |
-| `npm run start`            | Serve a completed production build.                                |
+| `npm run dev`              | Start Fastify and Vite together.                                   |
+| `npm run dev:frontend`     | Start only the Vite frontend on port 5173.                         |
+| `npm run dev:api`          | Start the new Fastify API on port 3001.                            |
+| `npm run dev:legacy`       | Start the temporary Next.js app on port 3002.                      |
+| `npm run build`            | Build the Vite frontend into `dist/`.                              |
+| `npm run typecheck:vite`   | Type-check the Vite frontend and its config.                       |
+| `npm run typecheck:api`    | Type-check the standalone Fastify API.                             |
+| `npm run test:api`         | Run Fastify API tests.                                             |
+| `npm run build:legacy`     | Build the temporary Next.js reference app.                         |
+| `npm run preview`          | Preview the Vite production build locally.                         |
+| `npm run start:legacy`     | Serve the temporary Next.js app on port 3002.                      |
 | `npm run lint`             | Run ESLint across the repository.                                  |
 | `npm test`                 | Run all Node test files under `lib/**/*.test.ts`.                  |
 | `npm run test:forms`       | Alias for the full test command.                                   |
@@ -236,17 +229,18 @@ npm audit --omit=dev
 
 ## Deployment
 
-This application requires a Node.js-compatible server runtime because it uses Route Handlers, server-side authentication, PostgreSQL, and Google APIs. It is not a static-export application.
+The Vercel deployment target is one Fastify function serving the API and Vite SPA from the same origin. `vercel.json` explicitly selects Fastify (overriding the legacy Next.js framework detection) and runs `npm run build`. Fastify source lives under `backend/`; do not place implementation modules in the root `api/` directory, which Vercel treats as individual serverless functions. The Fastify static plugin serves hashed build assets with long-lived cache headers, while HTML remains revalidatable. No API rewrites or separate frontend/API origin are required.
 
-1. Provision the Supabase project and apply all migrations.
-2. Configure Supabase Google authentication and production allow-listed callbacks.
-3. Add all eight required environment variables to the host; do not upload local `.env*` files.
-4. Set the Drive callback URI and OAuth client redirect URI to the exact production URL.
-5. Build with `npm run build` and run with `npm run start`, or use the equivalent Vercel deployment.
-6. Verify sign-in, an alumni draft save, a small document upload, an admin export, and Drive organization.
-7. Add a provider/edge rate limiter for multi-instance production. The built-in limiter is in-memory and only coarse per instance.
+1. Set the Vercel Node.js runtime to 22.x and configure the required environment variables from the table above in the correct Vercel environments.
+2. Set `PUBLIC_APP_URL` to the canonical production origin. For previews, leave it unset so the API uses `VERCEL_URL`, or set a preview-specific origin.
+3. Add any custom domain origins to `CORS_ORIGINS`; Vercel deployment and production URLs are allowed automatically. Same-origin API calls do not require a separate API domain.
+4. In Supabase Auth URL Configuration, allow the production and intended preview URLs ending in `/api/auth/google/callback`.
+5. Keep Supabase service credentials and Google Drive secrets in Vercel's encrypted environment variables, never in `VITE_` variables.
+6. Validate sign-in, role-scoped access, response drafts/submissions, document uploads, exports, and Drive operations in a Vercel preview before switching production traffic. Keep the legacy deployment available for rollback until acceptance.
+7. Fastify applies the legacy CSP, referrer, permissions, content-type, and frame protections to the SPA and API; the Admin Files content route retains its stricter document policy. The service worker is served with explicit scope and revalidation headers.
+8. The in-memory rate limiter is per function instance and is not a shared production quota across Vercel instances. Configure Vercel Firewall rate limits or a shared limiter before relying on these thresholds as a security control.
 
-If self-hosting behind a reverse proxy, leave `TRUST_PROXY_HEADERS` unset unless that proxy strips client-supplied forwarding headers and writes trusted values. TLS must terminate before application traffic reaches users.
+The selected single-function deployment keeps sessions same-origin, but static responses also pass through the Fastify function rather than a separate Vite static project. The Vercel Fastify build and real Supabase/Google Drive flows still require preview-deployment acceptance. Do not apply a remote Supabase migration without reviewing the target and obtaining approval.
 
 ## Data model
 
@@ -415,7 +409,8 @@ If a credential or environment file is exposed, rotate the Supabase secret, Goog
 
 ## Change guide
 
-- **New page/API:** follow the installed Next.js 16 docs under `node_modules/next/dist/docs` before relying on older conventions; Next 16 uses `proxy.ts`, not `middleware.ts`.
+- **New Vite page:** use the React Router route tree in `src/` and keep browser code free of server credentials.
+- **New API route:** add a Fastify plugin under `backend/routes/`, register it in `backend/app.ts`, and cover its authorization and response contract with `fastify.inject()` tests.
 - **New UI:** read `design.md`, reuse `components/ui`, import icons through `components/ui/icons.tsx`, and test all themes plus reduced motion.
 - **New field:** update the versioned JSON form definition, survey type/defaults, adapter, validation schema, relevant section component, exports, and tests. Publish a new form version for deployed schema changes.
 - **New program:** update both `PROGRAMS` and `PROGRAM_FOLDER_MAP`, then verify grant validation, export filters, and Drive hierarchy naming.
@@ -432,7 +427,7 @@ Do not remove these as "unused" without a migration plan:
 - The retired multipart document POST returns `410` so old clients fail clearly.
 - `scripts/migrate-appwrite-accounts.ts` is a one-time/dry-run migration and historical recovery tool.
 - `types/survey.ts` and `lib/surveys/defaults.ts` remain the typed runtime answer model used by current forms.
-- `CLAUDE.md` delegates coding-agent instructions to `AGENTS.md`.
+- `docs/CLAUDE.md` delegates coding-agent instructions to `AGENTS.md`.
 
 ## Handoff checklist
 
@@ -461,9 +456,9 @@ This inventory covers every source, configuration, migration, test, and asset th
 | `.env.example`       | Empty, safe environment-variable template.                                         |
 | `.gitignore`         | Excludes dependencies, output, caches, local secrets, and prototypes.              |
 | `AGENTS.md`          | Repository-specific instruction to consult installed Next.js docs.                 |
-| `CLAUDE.md`          | Points compatible coding agents to `AGENTS.md`.                                    |
+| `docs/CLAUDE.md`     | Points compatible coding agents to `AGENTS.md`.                                    |
 | `README.md`          | Developer, operator, deployment, recovery, API, and file-inventory handoff.        |
-| `design.md`          | Visual system, components, accessibility, motion, and UI QA contract.              |
+| `docs/design.md`     | Visual system, components, accessibility, motion, and UI QA contract.              |
 | `components.json`    | shadcn/Base UI aliases and generator configuration.                                |
 | `eslint.config.mjs`  | ESLint configuration based on Next.js core-web-vitals and TypeScript rules.        |
 | `next.config.ts`     | Next image allow-list and application/file-preview security headers.               |

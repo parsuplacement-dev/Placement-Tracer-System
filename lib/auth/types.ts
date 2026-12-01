@@ -1,4 +1,4 @@
-import type { CoordinatorScopeGrant, Role } from "@/types";
+import type { CoordinatorScopeGrant, Role } from "../../types/roles.ts";
 
 export interface AuthUser {
   id: string;

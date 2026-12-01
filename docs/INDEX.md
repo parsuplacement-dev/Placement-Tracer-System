@@ -2,6 +2,17 @@
 
 **Version:** 1.0 | **Last Updated:** 2026-08-26
 
+## Current documentation
+
+- [QUICK_START.md](QUICK_START.md) — current Vite, Fastify, Supabase, and Vercel setup.
+- [VITE-REACT-REWRITE-PLAN.md](VITE-REACT-REWRITE-PLAN.md) — rewrite status and cutover gates.
+- [API_REFERENCE.md](API_REFERENCE.md) — current Fastify endpoints and migration acceptance status.
+- [README.md](../README.md) — developer and operator handoff.
+- [design.md](design.md) — current UI conventions.
+
+> The remaining checklists and examples in this index are historical Next.js-era
+> material. Verify commands against the current README before following them.
+
 ---
 
 ## 📚 Documentation Files

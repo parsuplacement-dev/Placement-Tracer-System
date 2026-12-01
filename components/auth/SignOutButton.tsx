@@ -2,24 +2,33 @@
 
 import { Button } from "@/components/ui/button";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { useToast } from "@/components/ui/Toast";
 
 export function SignOutButton() {
-  const router = useRouter();
   const [isPending, setIsPending] = useState(false);
+  const { showToast } = useToast();
 
   async function signOut() {
     setIsPending(true);
 
     try {
-      await fetch("/api/auth/logout", {
+      const response = await fetch("/api/auth/logout", {
         method: "POST",
+        credentials: "include",
       });
-
-      router.replace("/signin");
-      router.refresh();
-    } catch {
+      if (!response.ok) {
+        throw new Error("Unable to sign out. Please try again.");
+      }
+      window.location.assign("/signin");
+    } catch (error) {
+      showToast({
+        message:
+          error instanceof Error
+            ? error.message
+            : "Unable to sign out. Please try again.",
+        type: "error",
+      });
     } finally {
       setIsPending(false);
     }

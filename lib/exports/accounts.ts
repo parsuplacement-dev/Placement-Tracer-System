@@ -1,6 +1,6 @@
 import { stringify } from "csv-stringify/sync";
-import { getAllAccounts } from "@/lib/repositories/accounts.repository";
-import { spreadsheetSafeRecord } from "@/lib/security/csv";
+import { getAllAccounts } from "../repositories/accounts.repository.ts";
+import { spreadsheetSafeRecord } from "../security/csv.ts";
 
 export async function getAccountExportRows() {
   const accounts = await getAllAccounts();

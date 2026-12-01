@@ -1,5 +1,3 @@
-import "server-only";
-
 export const EXTERNAL_TIMEOUTS = {
   database: 10_000,
   authentication: 10_000,
@@ -9,7 +7,7 @@ export const EXTERNAL_TIMEOUTS = {
 } as const;
 
 export function fetchWithTimeout(
-  input: RequestInfo | URL,
+  input: Parameters<typeof fetch>[0],
   init: RequestInit = {},
   timeoutMs: number = EXTERNAL_TIMEOUTS.database,
 ) {

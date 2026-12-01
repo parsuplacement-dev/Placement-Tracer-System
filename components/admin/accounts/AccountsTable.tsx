@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { TableActionMenu } from "@/components/ui/table-action-menu";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { LuEye, LuShieldCheck, LuTrash2 } from "@/components/ui/icons";
 import {
   COORDINATOR_SCOPE_TYPES,
@@ -102,7 +101,6 @@ export default function AccountsTable({
   const [sortKey, setSortKey] = useState<AccountSortKey>("createdAt");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
 
-  const router = useRouter();
   const { showToast } = useToast();
 
   const itemsPerPage = 10;
@@ -325,7 +323,7 @@ export default function AccountsTable({
       setRoleChange(null);
       setRoleConfirmation("");
       setRoleConfirmationCode("");
-      router.refresh();
+      setReloadKey((current) => current + 1);
     } catch (error) {
       showToast({
         message:
@@ -370,7 +368,7 @@ export default function AccountsTable({
         type: "success",
       });
 
-      router.refresh();
+      setReloadKey((current) => current + 1);
     } catch (err: unknown) {
       showToast({
         message:

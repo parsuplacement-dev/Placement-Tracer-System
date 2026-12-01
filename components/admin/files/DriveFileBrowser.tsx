@@ -1,7 +1,6 @@
 "use client";
 
 import { Input } from "@/components/ui/input";
-import type { IconHandle } from "@animateicons/react";
 import {
   LuChevronRight as AnimatedChevronRightIcon,
   LuCloudUpload as AnimatedCloudIcon,
@@ -20,6 +19,7 @@ import {
   LuArrowUpDown,
   LuChevronDown,
   LuChevronUp,
+  type SystemIconHandle,
 } from "@/components/ui/icons";
 
 import { Button } from "@/components/ui/button";
@@ -132,7 +132,7 @@ function formatFileType(item: DriveBrowserItem) {
   return item.mimeType.split("/").at(-1)?.toUpperCase() ?? "File";
 }
 
-const FileIcon = forwardRef<IconHandle, { item: DriveBrowserItem }>(
+const FileIcon = forwardRef<SystemIconHandle, { item: DriveBrowserItem }>(
   function FileIcon({ item }, ref) {
     if (item.isFolder) {
       return (
@@ -200,7 +200,7 @@ export default function DriveFileBrowser() {
   const [folder, setFolder] = useState<FolderPayload | null>(null);
   const folderIdRef = useRef<string | undefined>(undefined);
   const latestRequestIdRef = useRef(0);
-  const itemIconRefs = useRef(new Map<string, IconHandle>());
+  const itemIconRefs = useRef(new Map<string, SystemIconHandle>());
   const [items, setItems] = useState<DriveBrowserItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchInputKey, setSearchInputKey] = useState(0);

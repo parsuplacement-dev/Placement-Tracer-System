@@ -2,11 +2,16 @@
 
 Practical guidelines for developers working on the Placement Tracer System.
 
+> **Legacy reference:** Many examples in this guide describe the former Next.js
+> runtime. For current setup and commands, use [QUICK_START.md](QUICK_START.md),
+> [README.md](../README.md), and
+> [VITE-REACT-REWRITE-PLAN.md](VITE-REACT-REWRITE-PLAN.md).
+
 ## Development Environment Setup
 
 ### Prerequisites
 
-- **Node.js:** 20.9 or newer (verify with `node --version`)
+- **Node.js:** 22.12 or newer (verify with `node --version`)
 - **npm:** Latest version (verify with `npm --version`)
 - **Git:** For version control
 - **VS Code:** Recommended IDE with TypeScript support

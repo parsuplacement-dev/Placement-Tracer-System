@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase/server";
+import { supabase } from "../supabase/server.ts";
 
 export interface GoogleDriveFolderRecord {
   folderKey: string;
@@ -129,12 +129,14 @@ export async function listRegisteredDriveFolderDescendants(
 export async function deleteRegisteredDriveFolders(folderKeys: string[]) {
   if (folderKeys.length === 0) return;
 
-  const { error } = await supabase
-    .from("google_drive_folders")
-    .delete()
-    .in("folder_key", folderKeys);
+  for (let start = 0; start < folderKeys.length; start += 200) {
+    const { error } = await supabase
+      .from("google_drive_folders")
+      .delete()
+      .in("folder_key", folderKeys.slice(start, start + 200));
 
-  if (error) throw error;
+    if (error) throw error;
+  }
 }
 
 export async function updateRegisteredDriveFolderById({
@@ -164,12 +166,14 @@ export async function updateRegisteredDriveFolderById({
 export async function deleteRegisteredDriveFoldersByIds(folderIds: string[]) {
   if (folderIds.length === 0) return;
 
-  const { error } = await supabase
-    .from("google_drive_folders")
-    .delete()
-    .in("google_drive_folder_id", folderIds);
+  for (let start = 0; start < folderIds.length; start += 200) {
+    const { error } = await supabase
+      .from("google_drive_folders")
+      .delete()
+      .in("google_drive_folder_id", folderIds.slice(start, start + 200));
 
-  if (error) throw error;
+    if (error) throw error;
+  }
 }
 
 export async function getRegisteredDriveFolderById(
@@ -206,20 +210,29 @@ export async function deleteUnseenRegisteredDriveFolders(
   liveFolderIds: string[],
   olderThan: string,
 ) {
-  const { data, error } = await supabase
-    .from("google_drive_folders")
-    .select("folder_key, google_drive_folder_id, updated_at")
-    .lt("updated_at", olderThan);
+  const rows: Array<
+    Pick<GoogleDriveFolderRow, "folder_key" | "google_drive_folder_id">
+  > = [];
+  let lastFolderKey: string | null = null;
+  while (true) {
+    let query = supabase
+      .from("google_drive_folders")
+      .select("folder_key, google_drive_folder_id")
+      .lt("updated_at", olderThan)
+      .order("folder_key", { ascending: true })
+      .limit(500);
+    if (lastFolderKey) query = query.gt("folder_key", lastFolderKey);
 
-  if (error) throw error;
+    const { data, error } = await query;
+    if (error) throw error;
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < 500) break;
+    lastFolderKey = page[page.length - 1]!.folder_key;
+  }
 
   const liveIds = new Set(liveFolderIds);
-  const staleKeys = (
-    data as Pick<
-      GoogleDriveFolderRow,
-      "folder_key" | "google_drive_folder_id"
-    >[]
-  )
+  const staleKeys = rows
     .filter((folder) => !liveIds.has(folder.google_drive_folder_id))
     .map((folder) => folder.folder_key);
 

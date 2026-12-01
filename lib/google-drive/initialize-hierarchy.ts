@@ -1,7 +1,7 @@
-import { PROGRAM_FOLDER_MAP, PROGRAMS } from "@/lib/programs/catalog";
+import { PROGRAM_FOLDER_MAP, PROGRAMS } from "../programs/catalog.ts";
 
-import { getOrCreateManagedFolder } from "./folders";
-import { getDriveRootId } from "./browser";
+import { getOrCreateManagedFolder } from "./folders.ts";
+import { getDriveRootId } from "./browser.ts";
 
 function keyPart(value: string) {
   return (

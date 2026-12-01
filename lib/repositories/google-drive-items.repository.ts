@@ -1,5 +1,8 @@
-import { supabase } from "@/lib/supabase/server";
-import type { DriveBreadcrumb, DriveBrowserItem } from "@/types";
+import { supabase } from "../supabase/server.ts";
+import type {
+  DriveBreadcrumb,
+  DriveBrowserItem,
+} from "../../types/google-drive.ts";
 
 interface DriveItemRow {
   google_drive_file_id: string;
@@ -83,13 +86,14 @@ export async function deleteDriveIndexItemsOlderThan(
   rootId: string,
   syncedAfter: string,
 ) {
-  const { error } = await supabase
+  const { count, error } = await supabase
     .from("google_drive_items")
-    .delete()
+    .delete({ count: "exact" })
     .eq("root_google_drive_folder_id", rootId)
     .lt("last_synced_at", syncedAfter);
 
   if (error) throw error;
+  return count ?? 0;
 }
 
 export async function getIndexedDriveItem(fileId: string) {
@@ -101,6 +105,24 @@ export async function getIndexedDriveItem(fileId: string) {
 
   if (error) throw error;
   return data ? (data as DriveItemRow) : null;
+}
+
+export async function getIndexedDriveItems(rootId: string, fileIds: string[]) {
+  const rows: DriveItemRow[] = [];
+  const uniqueIds = [...new Set(fileIds)];
+
+  for (let start = 0; start < uniqueIds.length; start += 200) {
+    const { data, error } = await supabase
+      .from("google_drive_items")
+      .select(selectFields)
+      .eq("root_google_drive_folder_id", rootId)
+      .in("google_drive_file_id", uniqueIds.slice(start, start + 200));
+
+    if (error) throw error;
+    rows.push(...(data as DriveItemRow[]));
+  }
+
+  return rows;
 }
 
 export async function requireIndexedDriveBrowserItem(
@@ -292,16 +314,29 @@ export async function updateIndexedDriveItem({
 
 export async function listIndexedDriveDescendantIds(fileId: string) {
   const ids = [fileId];
+  const seen = new Set(ids);
   let frontier = [fileId];
 
   while (frontier.length > 0) {
-    const { data, error } = await supabase
-      .from("google_drive_items")
-      .select("google_drive_file_id")
-      .in("parent_google_drive_folder_id", frontier);
+    const nextFrontier: string[] = [];
+    for (let start = 0; start < frontier.length; start += 200) {
+      const { data, error } = await supabase
+        .from("google_drive_items")
+        .select("google_drive_file_id")
+        .in(
+          "parent_google_drive_folder_id",
+          frontier.slice(start, start + 200),
+        );
 
-    if (error) throw error;
-    frontier = data.map((item) => item.google_drive_file_id);
+      if (error) throw error;
+      for (const item of data) {
+        if (seen.has(item.google_drive_file_id)) continue;
+        seen.add(item.google_drive_file_id);
+        nextFrontier.push(item.google_drive_file_id);
+      }
+    }
+
+    frontier = nextFrontier;
     ids.push(...frontier);
   }
 
@@ -383,14 +418,41 @@ export async function listIndexedFolderOptions({
   });
 }
 
-export async function deleteMissingResponseDocumentRecords() {
-  const { data, error } = await supabase
-    .from("form_response_documents")
-    .select("id, google_drive_file_id");
+export async function deleteMissingResponseDocumentRecords(
+  driveFileIds?: string[],
+) {
+  const documents: Array<{ id: string; google_drive_file_id: string }> = [];
+  if (driveFileIds) {
+    for (let start = 0; start < driveFileIds.length; start += 200) {
+      const { data, error } = await supabase
+        .from("form_response_documents")
+        .select("id, google_drive_file_id")
+        .in("google_drive_file_id", driveFileIds.slice(start, start + 200));
+      if (error) throw error;
+      documents.push(...(data ?? []));
+    }
+  } else {
+    const pageSize = 500;
+    let lastId: string | null = null;
+    while (true) {
+      let query = supabase
+        .from("form_response_documents")
+        .select("id, google_drive_file_id")
+        .order("id", { ascending: true })
+        .limit(pageSize);
+      if (lastId) query = query.gt("id", lastId);
+      const { data, error } = await query;
+      if (error) throw error;
+      const page = data ?? [];
+      documents.push(...page);
+      if (page.length < pageSize) break;
+      lastId = page[page.length - 1]!.id;
+    }
+  }
 
-  if (error) throw error;
-
-  const documentFileIds = data.map((document) => document.google_drive_file_id);
+  const documentFileIds = documents.map(
+    (document) => document.google_drive_file_id,
+  );
   const liveIds = new Set<string>();
 
   for (let start = 0; start < documentFileIds.length; start += 200) {
@@ -403,17 +465,18 @@ export async function deleteMissingResponseDocumentRecords() {
     indexedItems.forEach((item) => liveIds.add(item.google_drive_file_id));
   }
 
-  const staleIds = data
+  const staleIds = documents
     .filter((document) => !liveIds.has(document.google_drive_file_id))
     .map((document) => document.id);
 
   if (staleIds.length === 0) return 0;
 
-  const { error: deleteError } = await supabase
-    .from("form_response_documents")
-    .delete()
-    .in("id", staleIds);
-
-  if (deleteError) throw deleteError;
+  for (let start = 0; start < staleIds.length; start += 200) {
+    const { error: deleteError } = await supabase
+      .from("form_response_documents")
+      .delete()
+      .in("id", staleIds.slice(start, start + 200));
+    if (deleteError) throw deleteError;
+  }
   return staleIds.length;
 }

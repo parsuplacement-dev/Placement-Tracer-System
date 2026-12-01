@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f8fafc" />
+    <meta
+      name="description"
+      content="Tracer System by the ParSU Placement Unit (Demo)"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ParSU Tracer" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Placement Tracer System (Demo)</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("tracer-theme");
+        const prefersDark = window.matchMedia(
+          "(prefers-color-scheme: dark)",
+        ).matches;
+        const followsSystem = savedTheme !== "light" && savedTheme !== "dark";
+        const isDark = savedTheme === "dark" || (followsSystem && prefersDark);
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", isDark ? "#020617" : "#f8fafc");
+        document.documentElement.classList.toggle(
+          "reduce-motion",
+          localStorage.getItem("tracer-reduce-motion") === "true",
+        );
+        const savedColorTheme = localStorage.getItem("tracer-color-theme");
+        document.documentElement.dataset.colorTheme =
+          savedColorTheme === "monotone"
+            ? "gray"
+            : ["green", "purple", "gray"].includes(savedColorTheme ?? "")
+              ? savedColorTheme
+              : "blue";
+      } catch {
+        // Preferences are applied by their React providers after startup.
+      }
+    </script>
+  </head>
+  <body class="relative min-h-full w-full">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

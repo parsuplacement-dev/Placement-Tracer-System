@@ -5,7 +5,7 @@ import type { VariantProps } from "class-variance-authority";
 import { useRef, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
-import { IconInteractionProvider } from "@/components/ui/icons";
+import { IconInteractionProvider } from "@/components/ui/icon-interaction";
 import { cn } from "@/lib/utils";
 
 type ButtonProps = Omit<ButtonPrimitive.Props, "className"> &

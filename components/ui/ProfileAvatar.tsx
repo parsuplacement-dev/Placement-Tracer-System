@@ -1,6 +1,7 @@
 "use client";
 
-import Image from "next/image";
+/* eslint-disable @next/next/no-img-element */
+
 import { useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ export function ProfileAvatar({
       style={{ width: size, height: size }}
     >
       {pictureUrl && !imageFailed ? (
-        <Image
+        <img
           src={pictureUrl}
           alt=""
           width={size}

@@ -1,16 +1,18 @@
 "use client";
 
-import Link, { type LinkProps } from "next/link";
 import { forwardRef, useRef, useState, type AnchorHTMLAttributes } from "react";
+import { Link as RouterLink, useInRouterContext } from "react-router-dom";
 
-import { IconInteractionProvider } from "@/components/ui/icons";
+import { IconInteractionProvider } from "@/components/ui/icon-interaction";
 
-type IconLinkProps = LinkProps &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof LinkProps>;
+type IconLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
+  href: string;
+};
 
 export const IconLink = forwardRef<HTMLAnchorElement, IconLinkProps>(
   function IconLink(
     {
+      href,
       onPointerEnter,
       onPointerLeave,
       onPointerDown,
@@ -22,6 +24,7 @@ export const IconLink = forwardRef<HTMLAnchorElement, IconLinkProps>(
     },
     ref,
   ) {
+    const inRouter = useInRouterContext();
     const [iconInteractionActive, setIconInteractionActive] = useState(false);
     const touchStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
       null,
@@ -32,48 +35,52 @@ export const IconLink = forwardRef<HTMLAnchorElement, IconLinkProps>(
       touchStopTimerRef.current = null;
     }
 
+    const pointerHandlers = {
+      onPointerEnter: (event: React.PointerEvent<HTMLAnchorElement>) => {
+        setIconInteractionActive(true);
+        onPointerEnter?.(event);
+      },
+      onPointerLeave: (event: React.PointerEvent<HTMLAnchorElement>) => {
+        if (event.pointerType === "mouse") setIconInteractionActive(false);
+        onPointerLeave?.(event);
+      },
+      onPointerDown: (event: React.PointerEvent<HTMLAnchorElement>) => {
+        clearTouchStopTimer();
+        setIconInteractionActive(true);
+        onPointerDown?.(event);
+      },
+      onPointerUp: (event: React.PointerEvent<HTMLAnchorElement>) => {
+        if (event.pointerType !== "mouse") {
+          clearTouchStopTimer();
+          touchStopTimerRef.current = setTimeout(
+            () => setIconInteractionActive(false),
+            350,
+          );
+        }
+        onPointerUp?.(event);
+      },
+      onPointerCancel: (event: React.PointerEvent<HTMLAnchorElement>) => {
+        clearTouchStopTimer();
+        setIconInteractionActive(false);
+        onPointerCancel?.(event);
+      },
+      onFocus: (event: React.FocusEvent<HTMLAnchorElement>) => {
+        setIconInteractionActive(true);
+        onFocus?.(event);
+      },
+      onBlur: (event: React.FocusEvent<HTMLAnchorElement>) => {
+        setIconInteractionActive(false);
+        onBlur?.(event);
+      },
+    };
+
     return (
       <IconInteractionProvider active={iconInteractionActive}>
-        <Link
-          ref={ref}
-          {...props}
-          onPointerEnter={(event) => {
-            setIconInteractionActive(true);
-            onPointerEnter?.(event);
-          }}
-          onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") setIconInteractionActive(false);
-            onPointerLeave?.(event);
-          }}
-          onPointerDown={(event) => {
-            clearTouchStopTimer();
-            setIconInteractionActive(true);
-            onPointerDown?.(event);
-          }}
-          onPointerUp={(event) => {
-            if (event.pointerType !== "mouse") {
-              clearTouchStopTimer();
-              touchStopTimerRef.current = setTimeout(
-                () => setIconInteractionActive(false),
-                350,
-              );
-            }
-            onPointerUp?.(event);
-          }}
-          onPointerCancel={(event) => {
-            clearTouchStopTimer();
-            setIconInteractionActive(false);
-            onPointerCancel?.(event);
-          }}
-          onFocus={(event) => {
-            setIconInteractionActive(true);
-            onFocus?.(event);
-          }}
-          onBlur={(event) => {
-            setIconInteractionActive(false);
-            onBlur?.(event);
-          }}
-        />
+        {inRouter ? (
+          <RouterLink ref={ref} to={href} {...props} {...pointerHandlers} />
+        ) : (
+          <a ref={ref} href={href} {...props} {...pointerHandlers} />
+        )}
       </IconInteractionProvider>
     );
   },

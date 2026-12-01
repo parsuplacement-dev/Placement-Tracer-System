@@ -1,4 +1,4 @@
-import { SurveyDocument } from "./survey-document";
+import type { SurveyDocument } from "./survey-document.ts";
 
 export interface Survey {
   // Ownership

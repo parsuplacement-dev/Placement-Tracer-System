@@ -1,12 +1,12 @@
-import { supabase } from "@/lib/supabase/server";
-import {
+import { supabase } from "../supabase/server.ts";
+import type {
   FormResponse,
   FormResponseSource,
   FormResponseStatus,
   DriveOrganizationStatus,
   ResponseDeletionStatus,
-  SurveyDocument,
-} from "@/types";
+} from "../../types/forms.ts";
+import type { SurveyDocument } from "../../types/survey-document.ts";
 
 interface FormResponseRow {
   id: string;
@@ -302,7 +302,7 @@ export async function getFormResponseForUserDeletion(
 
 export async function getFormResponseDocuments(
   responseId: string,
-): Promise<import("@/types").SurveyDocument[]> {
+): Promise<import("../../types/survey-document.ts").SurveyDocument[]> {
   const { data, error } = await supabase
     .from("form_response_documents")
     .select("*")

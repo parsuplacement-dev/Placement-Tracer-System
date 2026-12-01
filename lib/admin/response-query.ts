@@ -1,9 +1,9 @@
-import { PROGRAMS } from "@/lib/programs/catalog";
-import {
+import { PROGRAMS } from "../programs/catalog.ts";
+import type {
   AdminResponseFilters,
   FormResponseSource,
   FormResponseStatus,
-} from "@/types";
+} from "../../types/forms.ts";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

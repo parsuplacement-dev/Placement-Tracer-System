@@ -1,10 +1,10 @@
-import { deleteDriveFile } from "@/lib/google-drive/files";
-import { getParentFolderId } from "@/lib/google-drive/folders";
+import { deleteDriveFile } from "./files.ts";
+import { getParentFolderId } from "./folders.ts";
 import {
   deleteRegisteredDriveFolders,
   listRegisteredResponseFolders,
-} from "@/lib/repositories/google-drive-folders.repository";
-import { getAllFormResponseDocuments } from "@/lib/repositories/form-responses.repository";
+} from "../repositories/google-drive-folders.repository.ts";
+import { getAllFormResponseDocuments } from "../repositories/form-responses.repository.ts";
 
 export async function deleteResponseDriveData(responseId: string) {
   const [documents, registeredFolders] = await Promise.all([

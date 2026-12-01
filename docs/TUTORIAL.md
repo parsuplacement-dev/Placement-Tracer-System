@@ -4,6 +4,11 @@
 
 This is your comprehensive guide to the Placement Tracer System. It covers the project mission, technology stack, architecture, development workflow, and deployment practices.
 
+> **Legacy reference:** This tutorial documents the former Next.js architecture
+> and contains historical environment examples. For current instructions, use
+> [QUICK_START.md](QUICK_START.md), [README.md](../README.md), and
+> [VITE-REACT-REWRITE-PLAN.md](VITE-REACT-REWRITE-PLAN.md).
+
 ---
 
 ## Table of Contents

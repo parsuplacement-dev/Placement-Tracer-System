@@ -633,7 +633,28 @@ export default function GraduateTracerForm({
           submitLabel ?? (isNew ? "Submit Response" : "Update Response")
         }
         busy={isSubmitting}
-      />
+      >
+        {isSubmitting && (
+          <div
+            className="mt-5 space-y-2"
+            role="status"
+            aria-live="polite"
+            aria-label="Submitting response"
+          >
+            <p className="text-sm font-medium text-muted-foreground">
+              Submitting your response…
+            </p>
+            <div
+              className="h-2 overflow-hidden rounded-full bg-muted"
+              role="progressbar"
+              aria-label="Submission progress"
+              aria-valuetext="Submission in progress"
+            >
+              <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
+            </div>
+          </div>
+        )}
+      </ConfirmationDialog>
       <ConfirmationDialog
         open={!readOnly && Boolean(documentToDelete)}
         onClose={() => setDocumentToDelete(null)}

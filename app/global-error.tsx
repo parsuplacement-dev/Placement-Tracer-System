@@ -1,6 +1,6 @@
 "use client";
 
-import "./globals.css";
+import "../src/globals.css";
 
 import { useLayoutEffect } from "react";
 

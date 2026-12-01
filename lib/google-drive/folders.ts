@@ -5,10 +5,10 @@ import {
   getRegisteredDriveFolderById,
   rekeyRegisteredDriveFolder,
   updateRegisteredDriveFolder,
-} from "@/lib/repositories/google-drive-folders.repository";
-import { upsertDriveIndexItems } from "@/lib/repositories/google-drive-items.repository";
+} from "../repositories/google-drive-folders.repository.ts";
+import { upsertDriveIndexItems } from "../repositories/google-drive-items.repository.ts";
 
-import { drive } from "./client";
+import { drive } from "./client.ts";
 
 const DRIVE_FOLDER_MIME_TYPE = "application/vnd.google-apps.folder";
 
